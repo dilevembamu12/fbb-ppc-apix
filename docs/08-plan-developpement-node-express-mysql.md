@@ -957,16 +957,17 @@ Un scénario de recette est joué sur **chaque canal** avec les mêmes données 
 
 ### 12.1 Environnements et lieu d'exécution
 
-**Décision de travail : aucun build ni test n'est exécuté sur un poste local.** Le poste sert à éditer et à relire ; la compilation, les tests, les migrations et la construction d'image se font sur GitHub.
+**Décision de travail : aucun build ni test n'est exécuté sur un poste local.** Le poste sert à éditer et à relire ; la compilation, les tests, les migrations et la construction d'image se font sur GitHub. **En revanche, l'hébergement de l'application commence en local**, via Docker Compose, avant tout hébergeur cloud.
 
 | Environnement | Usage | Où il s'exécute | Données | Intégrations |
 |---|---|---|---|---|
 | **Codespaces (développement)** | Édition, tests unitaires rapides, reproduction d'un défaut | Machine GitHub (conteneur de développement) | Synthétiques `DEMO` | Mocks |
 | **CI (GitHub Actions)** | Lint, typage, tests, migrations, image | Runner GitHub `ubuntu-latest` | Base MySQL éphémère | Mocks et fixtures |
-| **Recette** | Validation métier et recette PPC | Environnement GitHub `recette`, puis hébergeur | Jeu pilote synthétique | Bac à sable du fournisseur |
-| **Production** | Pilote | Environnement GitHub `production`, puis hébergeur | Réelles | Réelles |
+| **Poste local (hébergement)** | Exécution de l'API et du worker pour la recette fonctionnelle | Docker Compose sur le poste | Synthétiques `DEMO` | Mocks |
+| **Recette** | Validation métier et recette PPC | Hébergement local d'abord, puis environnement dédié | Jeu pilote synthétique | Bac à sable du fournisseur |
+| **Production** | Pilote | Hébergement à choisir avant E12 | Réelles | Réelles |
 
-> **Ce que GitHub ne fait pas.** GitHub exécute les builds et les déploiements ; il n'héberge pas l'application en production. Le choix de l'hébergeur (Azure Container Apps, Render, Railway ou équivalent) reste une décision à prendre avant E12. Le pipeline produit une image et la publie dans GitHub Container Registry ; l'hébergeur la consomme.
+> **Ce que GitHub ne fait pas.** GitHub exécute les builds et les déploiements ; il n'héberge pas l'application. **Décision du 07/12/2026 : l'hébergement est local pour commencer.** Le choix d'un hébergeur cloud (Azure Container Apps, Render, Railway ou équivalent) est reporté à E12 ; le pipeline produit déjà une image publiable dans GitHub Container Registry.
 
 Variables validées au démarrage : `DATABASE_URL`, `JWT_SECRET`, `PAYMENT_PROVIDER`, `PAYMENT_WEBHOOK_SECRET`, `STORAGE_*`, `SMS_*`, `MAIL_*`, `PUBLIC_BASE_URL`, `ENV`. Un démarrage en production avec une valeur de démonstration échoue.
 
@@ -974,7 +975,7 @@ Variables validées au démarrage : `DATABASE_URL`, `JWT_SECRET`, `PAYMENT_PROVI
 
 #### Dépôt de code
 
-Le dépôt actuel `fbb-ppc-apix` est **public** pour servir la présentation sur GitHub Pages. Y placer le code exposerait l'API, les schémas et les secrets de test. **Recommandation : un dépôt privé distinct pour le code**, par exemple `fbb-ppc-platform`, avec ce plan recopié dans son `docs/`. Le dépôt de présentation reste inchangé.
+Le dépôt actuel `fbb-ppc-apix` est **public** pour servir la présentation sur GitHub Pages. Y placer le code exposerait l'API, les schémas et les secrets de test. **Décision du 07/12/2026 : le code vit dans un dépôt privé distinct, `fbb-ppc-platform`.** Le dépôt de présentation reste inchangé ; son README renvoie vers ce plan, qui reste la référence fonctionnelle.
 
 | Élément | Dépôt de présentation | Dépôt de code (recommandé) |
 |---|---|---|
@@ -1019,15 +1020,17 @@ Si PPC impose un dépôt unique, le code peut rester dans `fbb-ppc-apix`, mais l
 | `SMS_*`, `MAIL_*` | Environnement | Comptes de test en recette, comptes réels en production. |
 | `PUBLIC_BASE_URL` | Environnement | URL de l'environnement. |
 
-- Les secrets de production sont stockés dans l'environnement GitHub `production`, avec approbation obligatoire ; ils ne sont jamais lisibles depuis une pull request.
+- Les secrets de production sont stockés dans l'environnement GitHub `production`, avec approbation obligatoire **lorsque le plan GitHub le permet** ; ils ne sont jamais lisibles depuis une pull request.
 - Les workflows de pull request n'ont accès à aucun secret de production.
 - Un secret compromis est révoqué et remplacé, jamais réutilisé.
 
 #### Protection de branche
 
-- `main` protégée : pull request obligatoire, une revue, checks `ci` et `securite` verts, historique linéaire, pas de force push.
+- Objectif : `main` protégée, pull request obligatoire, checks `ci` verts, historique linéaire, pas de force push.
 - Les migrations et les changements de schéma exigent une revue supplémentaire.
 - Un correctif urgent passe par une pull request, jamais par un push direct.
+
+> **Constat du 07/12/2026.** Sur un dépôt **privé** avec le plan GitHub gratuit, la protection de branche et l'approbation obligatoire des déploiements sont refusées (`403` et `422`). Les environnements `recette` et `production` sont créés, mais sans règle d'approbation. Trois options, à trancher : passer le dépôt en GitHub Pro, rendre le dépôt public (déconseillé), ou tenir la discipline par procédure (pull request systématique, CI requise dans la revue). Tant que la protection n'est pas active, **aucun push direct sur `main` n'est autorisé par l'équipe**, même si GitHub ne l'empêche pas techniquement.
 
 ### 12.3 Déploiement
 
@@ -1042,7 +1045,7 @@ Si PPC impose un dépôt unique, le code peut rester dans `fbb-ppc-apix`, mais l
 | `image` | Publication dans GitHub Container Registry | GitHub Actions | Oui |
 | `migrate:recette` | Migration sur la base de recette | Environnement `recette` | Oui avant déploiement |
 | Déploiement recette | Automatique après `ci` vert | Environnement `recette` | — |
-| Déploiement production | Manuel, après validation de recette | Environnement `production` | **Approbation** |
+| Déploiement production | Manuel, après validation de recette | Environnement `production` | **Approbation si disponible** |
 
 **Procédure de migration.** Sauvegarde, migration, vérification de santé, vérification d'un dossier témoin, puis réouverture. En cas d'échec : arrêt, restauration, analyse. Aucune migration destructive sans double validation. Le retour arrière se fait par l'image précédente, pas par une migration inverse improvisée.
 
@@ -1118,16 +1121,16 @@ Avant d'écrire la première ligne de code métier, les éléments suivants doiv
 |---|---|---|
 | Plan de développement validé et tracé sur les douleurs | Évite de construire hors périmètre | **Fait** — ce document |
 | Wireframes et inventaire des interfaces | Chaque écran doit trouver son endpoint | **Fait** — document 05 et `assets/wireframes` |
-| Dépôt de code dédié, privé, avec `main` protégée | Le dépôt de présentation est public | **Manquant** — décision de dépôt à prendre |
-| Workflow `ci.yml` vert sur un squelette | Aucun build local ; la CI est le seul juge | **Manquant** — E0-06 |
-| Environnements GitHub `recette` et `production` | Séparer les secrets et les approbations | **Manquant** — E0-10 |
+| Dépôt de code dédié, privé, avec `main` protégée | Le dépôt de présentation est public | **Fait** — `fbb-ppc-platform` créé le 07/12/2026 |
+| Workflow `ci.yml` vert sur un squelette | Aucun build local ; la CI est le seul juge | **Fait** — premier passage vert le 07/12/2026 |
+| Environnements GitHub `recette` et `production` | Séparer les secrets et les approbations | **Partiel** — environnements créés, approbation indisponible sur dépôt privé Free |
 | `Q-51` durée de validité d'une cotation | Bloque l'expiration des cotations | **Manquant** — paramètre provisoire possible |
 | `Q-55` annuaire des agents PPC | Bloque l'authentification interne cible | **Manquant** — comptes locaux provisoires possibles |
 | `Q-68` intégrateur de paiement | Bloque tout paiement réel | **Manquant** — mock derrière le port |
 | `Q-69` encaissement USSD et SMS | Bloque la complétude du MVP | **Manquant** — canaux consultatifs en attendant |
 | Contrats APIX et SAP, ou mocks approuvés | Évite de deviner un format | **Manquant** — mocks à approuver |
-| Hébergeur de recette choisi | GitHub construit l'image mais n'héberge pas | **À décider** |
-| Validation écrite du périmètre pilote par PPC | Porte de sortie E0 | **À obtenir** |
+| Hébergement local retenu | GitHub construit l'image mais n'héberge pas | **Fait** — Docker Compose, décision du 07/12/2026 |
+| Validation du périmètre pilote par PPC | Porte de sortie E0 | **Non bloquant** — validation verbale, à formaliser plus tard |
 
 **Verdict de démarrage.** E0, E1 et E2 peuvent démarrer dès que le dépôt de code et la CI existent. E3 et E4 peuvent être développés derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant `Q-68`**, et **aucun MVP complet n'est annoncé avant `Q-69`**.
 
@@ -1176,7 +1179,7 @@ Chaque tâche indique les fichiers principaux, la règle de référence et le cr
 | E0-07 | Squelette OpenAPI et schémas zod | `src/shared/schemas`, `openapi.yaml` | §6 | La spécification est générée, publiée en artefact et versionnée. |
 | E0-08 | ADR monolithe modulaire et mise à jour du document 03 | `docs/adr/001-monolithe.md` | RC-07 | Le document 03 ne recommande plus NestJS/PostgreSQL sans mention de l'arbitrage. |
 | E0-09 | Conteneur de développement GitHub Codespaces | `.devcontainer/devcontainer.json` | §12.1 | Un Codespace démarre avec Node, MySQL et les extensions utiles, sans installation manuelle. |
-| E0-10 | Protection de branche, environnements et secrets | réglages GitHub | §12.2 | `main` protégée, environnements `recette` et `production` créés, secrets référencés mais absents du dépôt. |
+| E0-10 | Protection de branche, environnements et secrets | réglages GitHub | §12.2 | Environnements `recette` et `production` créés ; protection de branche activée si le plan le permet, sinon discipline de pull request documentée. |
 
 ### E1 — Comptes, accès et audit
 
