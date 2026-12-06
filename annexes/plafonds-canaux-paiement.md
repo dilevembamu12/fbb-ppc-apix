@@ -20,7 +20,7 @@ Un paiement passe si les deux le permettent. Autrement dit, le plafond qui bloqu
 
 ### 1.1 L'intégrateur de paiement est fourni par PPC — ce que cela change
 
-**PPC fournit son intégrateur de paiement mobile, et FBB l'intègre** (décision D-13). FBB n'ouvre aucun contrat avec Vodacom, Airtel ou Orange, et n'appelle jamais un opérateur en direct.
+**PPC fournit son intégrateur de paiement mobile, et FBB l'intègre** (décision D-13). **Réponse rapportée le 07/12/2026 : Flexpaie pour le pilote**, l'intégrateur restant configurable dans la plateforme. FBB n'ouvre aucun contrat avec Vodacom, Airtel ou Orange, et n'appelle jamais un opérateur en direct.
 
 | Conséquence | Effet sur le dossier |
 |---|---|

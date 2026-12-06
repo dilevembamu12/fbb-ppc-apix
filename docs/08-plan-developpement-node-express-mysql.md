@@ -150,7 +150,7 @@ Les interfaces sont toutefois **dimensionnées** ici : chaque écran du document
 | USSD | Adaptateur à menus numérotés | Passerelle USSD et encaissement `Q-69` | MVP |
 | E-mail transactionnel | Adaptateur sortant | Adresse vérifiée, modèles approuvés | MVP |
 
-> **Point bloquant assumé.** Si l'intégrateur de paiement de PPC ne permet pas d'encaisser un paiement initié depuis l'USSD ou le SMS (`Q-69`), ces deux canaux restent **consultatifs** et le MVP ne peut pas être déclaré complet. Le plan ne masque pas cette dépendance : il la place en porte de sortie de l'étape E9.
+> **Point de vigilance.** La réponse rapportée le 07/12/2026 est **oui** : l'encaissement depuis l'USSD et le SMS est prévu (`Q-69`). La mise en service reste conditionnée à une démonstration technique de l'intégrateur. Si elle échoue, ces deux canaux restent consultatifs et le MVP ne peut pas être déclaré complet. Le plan place cette vérification en porte de sortie de l'étape E9.
 
 ---
 
@@ -213,7 +213,7 @@ flowchart TB
 | ORM | **Sequelize 6.x** + `mysql2` | Modèles, transactions, migrations | Transactions explicites et migrations versionnées. |
 | Base | **MySQL 8.0**, InnoDB, `utf8mb4` | Persistance unique | Transactions strictes, contraintes uniques, `SELECT ... FOR UPDATE`. |
 | Validation | **zod** | Schémas d'entrée et de configuration | Une seule source pour valider l'API, l'environnement et générer OpenAPI. |
-| Authentification | `jsonwebtoken` + `argon2` | Jetons courts, mots de passe internes | Aucun fournisseur imposé tant que `Q-55` n'est pas tranchée. |
+| Authentification | `jsonwebtoken` + `argon2` | Jetons courts, mots de passe internes | OpenID Connect / SSO retenu pour les agents PPC (`Q-55`) ; métadonnées et fournisseur à obtenir. |
 | Journalisation | `pino` | Logs JSON corrélés | `P-10` : un identifiant de corrélation par requête et par dossier. |
 | Fichiers | Stockage compatible S3 (MinIO en local) | Preuves, PDF, pièces | `ENF-SECU-02`, `MD-06` : empreinte, versionnement, accès contrôlé. |
 | PDF | `pdfkit` | Cotation, bon, reçu | Pas de moteur de rendu lourd pour trois documents. |
@@ -823,14 +823,14 @@ export interface CertificationPort {
 
 | Intégration | Sens | Critique | Contrat attendu | Question | Comportement si indisponible |
 |---|---|---|---|---|---|
-| Intégrateur de paiement fourni par PPC | Les deux | Oui | Nom, mode d'appel, notification signée, remboursement, frais | `Q-68`, `Q-69` | Paiement `EN_ATTENTE`, aucun bon émis, alerte à l'exploitant. |
+| Intégrateur de paiement fourni par PPC | Les deux | Oui | **Flexpaie pour le pilote** ; nom, mode d'appel, notification signée, remboursement, frais | `Q-68`, `Q-69` | Paiement `EN_ATTENTE`, aucun bon émis, alerte à l'exploitant. |
 | APIX — certification CIMA | Sortant | Oui | Format, délai, garanties | `T-01` à `T-03` | File d'attente, statut `CERTIFICATION_EN_COURS`, aucune validation sans réponse. |
 | SAP ECC — catalogue et prix | Entrant | Élevé | Mode d'échange, mandant de test, fréquence | `Q-62`, `Q-63` | Dernière grille publiée conservée ; aucune écriture dans SAP. |
 | Banque — encaissement et règlements | Les deux | Oui | Format de fichier ou API, référence | `Q-53` | Rapprochement manuel, règlement suspendu. |
 | Passerelle SMS | Sortant | Élevé | Compte, expéditeur, coût | `Q-60`, `Q-61` | Repli WhatsApp ou notification in-app. |
 | WhatsApp Business | Les deux | Moyen | Compte marchand, gabarits | `Q-56` | Repli SMS ; session mise en attente. |
 | Telegram | Les deux | Faible | Bot, jeton | — | Aucun impact sur les autres canaux. |
-| USSD | Les deux | Élevé | Passerelle, encaissement | `Q-69` | Canal consultatif ; MVP non complet. |
+| USSD | Les deux | Élevé | Passerelle, encaissement | `Q-69` | Encaissement prévu, à démontrer ; sinon canal consultatif. |
 | E-mail | Sortant | Moyen | Domaine, réputation | — | Nouvelle tentative, trace visible. |
 | Stockage objet | Les deux | Oui | Bucket, clés, rétention | — | Refus d'enregistrer une preuve sans stockage : jamais de perte silencieuse. |
 
@@ -882,7 +882,7 @@ flowchart LR
 | WhatsApp Business | Message texte, boutons | Texte, gabarits approuvés | Gabarits à faire approuver avant mise en service | Cotation, paiement, bon |
 | Telegram | Message texte, boutons | Texte, clavier | Aucun compte marchand à négocier | Cotation, paiement, bon |
 | SMS | Mots-clés `COT`, `PAY`, `BON`, `ETAT` | Texte court, code de retrait | Coût par message ; pas de pièce jointe | Cotation, paiement, bon |
-| USSD | Menus numérotés | Texte de session | Session courte ; pas d'internet | Cotation, paiement, bon, sous réserve `Q-69` |
+| USSD | Menus numérotés | Texte de session | Session courte ; pas d'internet | Cotation, paiement, bon (encaissement prévu, `Q-69`) |
 | E-mail | Lien signé | HTML et PDF | Asynchrone ; pas de conversation | Cotation, lien de paiement, bon, reçu |
 
 ### 9.3 Règle de parité
@@ -1124,15 +1124,15 @@ Avant d'écrire la première ligne de code métier, les éléments suivants doiv
 | Dépôt de code dédié, privé, avec `main` protégée | Le dépôt de présentation est public | **Fait** — `fbb-ppc-platform` créé le 07/12/2026 |
 | Workflow `ci.yml` vert sur un squelette | Aucun build local ; la CI est le seul juge | **Fait** — premier passage vert le 07/12/2026 |
 | Environnements GitHub `recette` et `production` | Séparer les secrets et les approbations | **Partiel** — environnements créés, approbation indisponible sur dépôt privé Free |
-| `Q-51` durée de validité d'une cotation | Bloque l'expiration des cotations | **Manquant** — paramètre provisoire possible |
-| `Q-55` annuaire des agents PPC | Bloque l'authentification interne cible | **Manquant** — comptes locaux provisoires possibles |
-| `Q-68` intégrateur de paiement | Bloque tout paiement réel | **Manquant** — mock derrière le port |
-| `Q-69` encaissement USSD et SMS | Bloque la complétude du MVP | **Manquant** — canaux consultatifs en attendant |
-| Contrats APIX et SAP, ou mocks approuvés | Évite de deviner un format | **Manquant** — mocks à approuver |
+| `Q-51` durée de validité d'une cotation | Bloque l'expiration des cotations | **Réponse rapportée** — 48 heures, à paramétrer |
+| `Q-55` annuaire des agents PPC | Bloque l'authentification interne cible | **Réponse rapportée** — OpenID Connect / SSO ; métadonnées à obtenir |
+| `Q-68` intégrateur de paiement | Bloque tout paiement réel | **Réponse rapportée** — Flexpaie pour le pilote ; spécification à obtenir |
+| `Q-69` encaissement USSD et SMS | Bloque la complétude du MVP | **Réponse rapportée** — oui, à démontrer techniquement |
+| Contrats APIX et SAP, ou mocks approuvés | Évite de deviner un format | **Partiel** — SAP en service web/API (`Q-62`) ; contrat et mandant de test à obtenir |
 | Hébergement local retenu | GitHub construit l'image mais n'héberge pas | **Fait** — Docker Compose, décision du 07/12/2026 |
 | Validation du périmètre pilote par PPC | Porte de sortie E0 | **Non bloquant** — validation verbale, à formaliser plus tard |
 
-**Verdict de démarrage.** E0, E1 et E2 peuvent démarrer dès que le dépôt de code et la CI existent. E3 et E4 peuvent être développés derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant `Q-68`**, et **aucun MVP complet n'est annoncé avant `Q-69`**.
+**Verdict de démarrage.** E0, E1 et E2 peuvent démarrer dès que le dépôt de code et la CI existent. E3 et E4 peuvent être développés derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant réception de la spécification Flexpaie (`Q-68`)**, et **aucun MVP complet n'est annoncé avant la démonstration de l'encaissement USSD/SMS (`Q-69`)**.
 
 ---
 
@@ -1151,12 +1151,12 @@ Les durées sont **indicatives** et servent à ordonner, pas à promettre. Elles
 | **E6 — Exécution et preuve** | Chargement, livraison, photos, scellés, tolérances, litige automatique | 3 semaines | Un bon chargé ne peut pas l'être deux fois ; un écart hors tolérance ouvre un litige. | DOU-05, DOU-06 |
 | **E7 — Transporteurs et courses** | Homologation, véhicules, affectation, acceptation, positions | 2 à 3 semaines | Aucune course sans homologation et assurance valides ; une course non acceptée passe en arbitrage. | DOU-06, DOU-09 |
 | **E8 — Litiges** | Ouverture, instruction, décision, recours, gel de la part contestée | 2 semaines | Une décision libère ou retient la part contestée, avec trace. | DOU-05 |
-| **E9 — Canaux** | Moteur de session, cinq adaptateurs, boîte d'envoi, parité | 3 à 4 semaines | Le scénario cotation-paiement-bon passe sur chaque canal ; `Q-69` tranchée. | DOU-07, DOU-11 |
+| **E9 — Canaux** | Moteur de session, cinq adaptateurs, boîte d'envoi, parité | 3 à 4 semaines | Le scénario cotation-paiement-bon passe sur chaque canal ; `Q-69` confirmée et démontrée. | DOU-07, DOU-11 |
 | **E10 — Back-office et pilotage** | Dossiers, paiements non rapprochés, catalogue, transporteurs, litiges, tableau de bord, console des canaux | 3 semaines | PPC traite une exception de bout en bout sans accès direct à la base. | DOU-01, DOU-08, DOU-09, DOU-10, DOU-13 |
 | **E11 — Historique et reçus** | Historique, reçu vérifiable, exports | 1 à 2 semaines | Le client retrouve une commande par son numéro et télécharge un reçu intègre. | DOU-06, DOU-12 |
 | **E12 — Pilote** | Jeu pilote, charge, sauvegarde, supervision, formation, recette | 4 semaines | Les scénarios du §13.2 passent sur le périmètre pilote ; PPC confirme les critères de passage. | Toutes |
 
-**Chemin critique.** `Q-68` (intégrateur) bloque E4 et E9. `Q-69` bloque la clôture d'E9. `Q-62` et `Q-63` bloquent E2 pour les prix SAP. `Q-55` bloque E1 pour l'annuaire des agents. `Q-51` bloque E3 pour la durée de validité. Aucune de ces réponses ne doit être remplacée par une valeur inventée.
+**Chemin critique.** `Q-68` (spécification Flexpaie) bloque E4 et E9. `Q-69` (démonstration de l'encaissement USSD/SMS) bloque la clôture d'E9. `Q-63` (mandant SAP de test) bloque la recette E2 ; `Q-62` est orienté service web/API. `Q-55` (métadonnées OpenID Connect) bloque E1 pour l'annuaire des agents. `Q-51` est répondue à 48 heures et reste un paramètre. Aucune de ces réponses ne doit être remplacée par une valeur inventée.
 
 **Hypothèse d'équipe à confirmer.** Deux développeurs back-end, un développeur front-end, un testeur et un product owner à temps partiel. Cette hypothèse sert au séquencement ; elle n'est pas une proposition commerciale.
 
@@ -1232,6 +1232,7 @@ Chaque tâche indique les fichiers principaux, la règle de référence et le cr
 | E4-08 | Espèces via agent | `modules/paiement/service-especes.ts` | RG-PAY-11 | La référence de dépôt est unique et rapprochée. |
 | E4-09 | Virement au-delà du seuil | `modules/paiement/service-virement.ts` | RG-PAY-17 | Le rapprochement est humain et bloquant. |
 | E4-10 | Tests de rejeu, de refus et de notification tardive | `tests/integration/paiement` | §13.2 | Les trois scénarios passent. |
+| E4-11 | Adaptateur Flexpaie et tests de contrat | `integrations/paiement/flexpaie.ts` | `Q-68` | Dès réception de la spécification : initiation, notification signée, remboursement testés sur le mandant. |
 
 ### E5 — Bon de commande
 
@@ -1335,7 +1336,7 @@ Chaque tâche indique les fichiers principaux, la règle de référence et le cr
 | Réf. | Risque | Signal d'alerte | Parade |
 |---|---|---|---|
 | RR-01 | Le contrat de l'intégrateur de paiement arrive après le début du développement. | Aucune spécification à la fin d'E2. | Développer derrière le port avec un mock ; ne pas figer le modèle de paiement sur un fournisseur. |
-| RR-02 | L'encaissement depuis USSD et SMS n'est pas couvert. | Réponse négative à `Q-69`. | Ces canaux restent consultatifs ; le MVP n'est pas déclaré complet ; décision écrite. |
+| RR-02 | L'encaissement depuis USSD et SMS n'est pas démontré. | `Q-69` annoncée oui mais sans preuve technique. | Exiger une démonstration avant la clôture E9 ; sinon canaux consultatifs, MVP non déclaré complet. |
 | RR-03 | L'accès SAP de test n'est pas disponible. | `Q-63` sans réponse à E2. | Travailler avec la dernière grille publiée et un import manuel contrôlé ; aucune écriture SAP. |
 | RR-04 | Le périmètre grossit en cours de route (groupage, score, IA). | Nouvelle demande sans `DOU` ni décision. | Appliquer RC-01 et RC-10 ; passage par le comité produit. |
 | RR-05 | Le hors ligne est traité comme un « plus » en fin de projet. | Absence de tests en mode avion avant E6. | Protocole du §11.4 joué dès E6, sur appareil réel. |
@@ -1348,6 +1349,22 @@ Chaque tâche indique les fichiers principaux, la règle de référence et le cr
 ---
 
 ## 17. Décisions bloquantes
+
+### 17.1 Réponses rapportées le 07/12/2026
+
+Ces réponses ont été rapportées par le porteur, d'après les échanges avec PPC. Elles ne sont pas encore signées : le plan les traite comme des paramètres par défaut et des orientations.
+
+| Question | Réponse rapportée | Ce qui reste à obtenir | Effet |
+|---|---|---|---|
+| **Q-02** Règlement des transporteurs | Configurable, **72 heures par défaut** | Moyen, ordonnateur, avances et retenues | Paramètre `reglement.delai_heures` |
+| **Q-51** Validité d'une cotation | **48 heures** | Confirmation écrite | Paramètre `cotation.validite_heures` |
+| **Q-55** Annuaire des agents | **OpenID Connect / SSO** | Métadonnées et règles de rôle | Adaptateur OIDC, comptes locaux en attendant |
+| **Q-62** Mode d'échange SAP | **Service web / API** | Contrat d'échange | Port `ErpCataloguePort` en lecture |
+| **Q-63** Mandant SAP de test | Non communiqué | Accès et données de test | Bloque la recette E2 |
+| **Q-68** Intégrateur de paiement | **Flexpaie pour le pilote** | Spécification, notification, mandant de test, frais | Adaptateur Flexpaie derrière le port |
+| **Q-69** Encaissement USSD/SMS | **Oui, prévu** | Mécanisme et démonstration | E9 complet si démontré |
+
+> **Provenance.** Réponses du 07/12/2026, non signées par PPC. Toute réponse écrite ultérieure prévaut sur ce tableau.
 
 | Question | Ce qu'elle bloque | Contournement temporaire autorisé | Ce qui est interdit |
 |---|---|---|---|
