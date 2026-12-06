@@ -955,33 +955,98 @@ Un scénario de recette est joué sur **chaque canal** avec les mêmes données 
 
 ## 12. Environnements, industrialisation et exploitation
 
-### 12.1 Environnements
+### 12.1 Environnements et lieu d'exécution
 
-| Environnement | Usage | Données | Intégrations | Accès |
+**Décision de travail : aucun build ni test n'est exécuté sur un poste local.** Le poste sert à éditer et à relire ; la compilation, les tests, les migrations et la construction d'image se font sur GitHub.
+
+| Environnement | Usage | Où il s'exécute | Données | Intégrations |
 |---|---|---|---|---|
-| Local | Développement | Synthétiques `DEMO` | Mocks | Développeurs |
-| Recette | Validation métier et recette PPC | Synthétiques, jeu pilote | Mocks + bac à sable fournisseur | Équipe, PPC |
-| Production | Pilote | Réelles | Réelles | Exploitation, PPC |
+| **Codespaces (développement)** | Édition, tests unitaires rapides, reproduction d'un défaut | Machine GitHub (conteneur de développement) | Synthétiques `DEMO` | Mocks |
+| **CI (GitHub Actions)** | Lint, typage, tests, migrations, image | Runner GitHub `ubuntu-latest` | Base MySQL éphémère | Mocks et fixtures |
+| **Recette** | Validation métier et recette PPC | Environnement GitHub `recette`, puis hébergeur | Jeu pilote synthétique | Bac à sable du fournisseur |
+| **Production** | Pilote | Environnement GitHub `production`, puis hébergeur | Réelles | Réelles |
+
+> **Ce que GitHub ne fait pas.** GitHub exécute les builds et les déploiements ; il n'héberge pas l'application en production. Le choix de l'hébergeur (Azure Container Apps, Render, Railway ou équivalent) reste une décision à prendre avant E12. Le pipeline produit une image et la publie dans GitHub Container Registry ; l'hébergeur la consomme.
 
 Variables validées au démarrage : `DATABASE_URL`, `JWT_SECRET`, `PAYMENT_PROVIDER`, `PAYMENT_WEBHOOK_SECRET`, `STORAGE_*`, `SMS_*`, `MAIL_*`, `PUBLIC_BASE_URL`, `ENV`. Un démarrage en production avec une valeur de démonstration échoue.
 
-### 12.2 Intégration et déploiement
+### 12.2 Tout exécuter et construire sur GitHub
 
-| Étape | Contenu | Bloquant |
+#### Dépôt de code
+
+Le dépôt actuel `fbb-ppc-apix` est **public** pour servir la présentation sur GitHub Pages. Y placer le code exposerait l'API, les schémas et les secrets de test. **Recommandation : un dépôt privé distinct pour le code**, par exemple `fbb-ppc-platform`, avec ce plan recopié dans son `docs/`. Le dépôt de présentation reste inchangé.
+
+| Élément | Dépôt de présentation | Dépôt de code (recommandé) |
 |---|---|---|
-| `lint` | ESLint, Prettier | Oui |
-| `typecheck` | TypeScript strict | Oui |
-| `test:unit` | Services, calculs, machines à états | Oui |
-| `test:integration` | API + MySQL de test, migrations à blanc | Oui |
-| `test:contrat` | Adaptateurs avec fixtures fournies | Oui |
-| `build` | Compilation et image | Oui |
-| `migrate:recette` | Migration sur copie de recette | Oui avant production |
-| Déploiement recette | Automatique sur `main` | — |
-| Déploiement production | Manuel, après validation de recette | Oui |
+| Visibilité | Public | **Privé** |
+| Contenu | Documents, wireframes, site publié | API, back-office, workflows, infrastructure |
+| Build | Aucun | GitHub Actions |
+| Secrets | Aucun | Environnements GitHub `recette` et `production` |
 
-**Procédure de migration.** Sauvegarde, migration, vérification de santé, vérification d'un dossier témoin, puis réouverture. En cas d'échec : arrêt, restauration, analyse. Aucune migration destructive sans double validation.
+Si PPC impose un dépôt unique, le code peut rester dans `fbb-ppc-apix`, mais le dépôt devient public : cette décision doit être écrite et assumée.
 
-### 12.3 Observabilité et alertes
+#### Workflows
+
+| Workflow | Déclencheur | Contenu | Statut requis |
+|---|---|---|---|
+| `ci.yml` | `pull_request`, `push` sur `main` | Lint, typage, tests unitaires, tests d'intégration avec MySQL, migrations à blanc, tests de contrat, build | Oui, bloquant |
+| `securite.yml` | `pull_request`, planification hebdomadaire | `npm audit`, CodeQL, contrôle des dépendances | Oui, bloquant sur vulnérabilité critique |
+| `image.yml` | `push` sur `main`, étiquette | Image Docker poussée dans GitHub Container Registry, SBOM | Oui |
+| `deploiement-recette.yml` | `workflow_run` de `ci.yml` réussi | Migration, déploiement recette, test de santé | Automatique |
+| `deploiement-production.yml` | Manuel, environnement `production` | Migration, déploiement, test de santé, validation humaine | **Approbation obligatoire** |
+| `e2e-nocturne.yml` | Planification quotidienne | Scénarios de bout en bout et parité des canaux | Non bloquant, alerte |
+
+**Règles d'exécution :**
+
+- Un seul job par étage ; `concurrency` annule les exécutions obsolètes sur une même branche.
+- Permissions du jeton `GITHUB_TOKEN` limitées au strict nécessaire (`contents: read`, `packages: write` seulement pour l'image).
+- Cache npm par empreinte de `package-lock.json` ; pas de cache de `node_modules` entre versions de Node.
+- MySQL 8 fourni comme **conteneur de service** avec contrôle de santé ; base `apix_test` recréée à chaque job.
+- Aucune dépendance à Docker Compose dans la CI : les services sont déclarés dans le workflow.
+- Le stockage objet est simulé par un adaptateur de test ; un test de contrat MinIO tourne une fois par nuit, pas à chaque pull request.
+- Les migrations sont jouées sur une base vide **et** sur une base chargée avec le jeu `DEMO`. Un échec bloque la fusion.
+- Les rapports de tests, la spécification OpenAPI et le SBOM sont publiés en artefacts.
+
+#### Secrets et environnements
+
+| Secret ou variable | Portée | Contenu |
+|---|---|---|
+| `DATABASE_URL` | Environnement | Chaîne de connexion de l'environnement, jamais dans le dépôt. |
+| `JWT_SECRET` | Environnement | Généré par environnement, rotation documentée. |
+| `PAYMENT_PROVIDER` | Environnement | Nom de l'adaptateur, pas une clé. |
+| `PAYMENT_WEBHOOK_SECRET` | Environnement | Secret fourni par l'intégrateur, distinct en recette et en production. |
+| `STORAGE_*` | Environnement | Bucket, région, clés. |
+| `SMS_*`, `MAIL_*` | Environnement | Comptes de test en recette, comptes réels en production. |
+| `PUBLIC_BASE_URL` | Environnement | URL de l'environnement. |
+
+- Les secrets de production sont stockés dans l'environnement GitHub `production`, avec approbation obligatoire ; ils ne sont jamais lisibles depuis une pull request.
+- Les workflows de pull request n'ont accès à aucun secret de production.
+- Un secret compromis est révoqué et remplacé, jamais réutilisé.
+
+#### Protection de branche
+
+- `main` protégée : pull request obligatoire, une revue, checks `ci` et `securite` verts, historique linéaire, pas de force push.
+- Les migrations et les changements de schéma exigent une revue supplémentaire.
+- Un correctif urgent passe par une pull request, jamais par un push direct.
+
+### 12.3 Déploiement
+
+| Étape | Contenu | Où | Bloquant |
+|---|---|---|---|
+| `lint` | ESLint, Prettier | GitHub Actions | Oui |
+| `typecheck` | TypeScript strict | GitHub Actions | Oui |
+| `test:unit` | Services, calculs, machines à états | GitHub Actions | Oui |
+| `test:integration` | API + MySQL de service, migrations à blanc | GitHub Actions | Oui |
+| `test:contrat` | Adaptateurs avec fixtures fournies | GitHub Actions | Oui |
+| `build` | Compilation et image | GitHub Actions | Oui |
+| `image` | Publication dans GitHub Container Registry | GitHub Actions | Oui |
+| `migrate:recette` | Migration sur la base de recette | Environnement `recette` | Oui avant déploiement |
+| Déploiement recette | Automatique après `ci` vert | Environnement `recette` | — |
+| Déploiement production | Manuel, après validation de recette | Environnement `production` | **Approbation** |
+
+**Procédure de migration.** Sauvegarde, migration, vérification de santé, vérification d'un dossier témoin, puis réouverture. En cas d'échec : arrêt, restauration, analyse. Aucune migration destructive sans double validation. Le retour arrière se fait par l'image précédente, pas par une migration inverse improvisée.
+
+### 12.4 Observabilité et alertes
 
 | Indicateur | Seuil d'alerte | Action |
 |---|---|---|
@@ -1045,6 +1110,27 @@ Une tâche n'est terminée que si :
 9. le mode dégradé est documenté et testé ;
 10. la démonstration est faite sur le jeu `DEMO` et la documentation utilisateur mise à jour.
 
+### 13.4 Definition of Ready
+
+Avant d'écrire la première ligne de code métier, les éléments suivants doivent être réunis. Ils conditionnent le démarrage, pas la poursuite.
+
+| Élément | Pourquoi il est requis | Statut au 07/12/2026 |
+|---|---|---|
+| Plan de développement validé et tracé sur les douleurs | Évite de construire hors périmètre | **Fait** — ce document |
+| Wireframes et inventaire des interfaces | Chaque écran doit trouver son endpoint | **Fait** — document 05 et `assets/wireframes` |
+| Dépôt de code dédié, privé, avec `main` protégée | Le dépôt de présentation est public | **Manquant** — décision de dépôt à prendre |
+| Workflow `ci.yml` vert sur un squelette | Aucun build local ; la CI est le seul juge | **Manquant** — E0-06 |
+| Environnements GitHub `recette` et `production` | Séparer les secrets et les approbations | **Manquant** — E0-10 |
+| `Q-51` durée de validité d'une cotation | Bloque l'expiration des cotations | **Manquant** — paramètre provisoire possible |
+| `Q-55` annuaire des agents PPC | Bloque l'authentification interne cible | **Manquant** — comptes locaux provisoires possibles |
+| `Q-68` intégrateur de paiement | Bloque tout paiement réel | **Manquant** — mock derrière le port |
+| `Q-69` encaissement USSD et SMS | Bloque la complétude du MVP | **Manquant** — canaux consultatifs en attendant |
+| Contrats APIX et SAP, ou mocks approuvés | Évite de deviner un format | **Manquant** — mocks à approuver |
+| Hébergeur de recette choisi | GitHub construit l'image mais n'héberge pas | **À décider** |
+| Validation écrite du périmètre pilote par PPC | Porte de sortie E0 | **À obtenir** |
+
+**Verdict de démarrage.** E0, E1 et E2 peuvent démarrer dès que le dépôt de code et la CI existent. E3 et E4 peuvent être développés derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant `Q-68`**, et **aucun MVP complet n'est annoncé avant `Q-69`**.
+
 ---
 
 ## 14. Plan de livraison
@@ -1081,14 +1167,16 @@ Chaque tâche indique les fichiers principaux, la règle de référence et le cr
 
 | ID | Tâche | Fichiers | Réf. | Critère de sortie |
 |---|---|---|---|---|
-| E0-01 | Initialiser le projet Node.js et TypeScript, lint et formatage | `package.json`, `tsconfig.json`, `.nvmrc` | RC-07 | `npm run lint` et `npm run typecheck` passent. |
-| E0-02 | Environnement local MySQL 8 et stockage objet | `docker-compose.yml` | RC-07 | `docker compose up` fournit une base vide et un bucket. |
+| E0-01 | Initialiser le projet Node.js et TypeScript, lint et formatage | `package.json`, `tsconfig.json`, `.nvmrc` | RC-07 | `npm run lint` et `npm run typecheck` passent **dans la CI**. |
+| E0-02 | MySQL 8 et stockage simulé dans la CI | `.github/workflows/ci.yml`, `tests/contrat/stockage` | RC-07 | Le job d'intégration démarre un service MySQL sain ; aucun Docker Compose requis. |
 | E0-03 | Validation de la configuration au démarrage | `src/config/env.ts` | RC-03 | Un démarrage sans secret échoue avec un message clair. |
 | E0-04 | Application Express, corrélation, erreurs, santé | `src/app.ts`, `src/server.ts` | P-10 | `/sante/vivant` répond ; chaque réponse porte un identifiant de corrélation. |
-| E0-05 | Sequelize, migrations, conventions | `db/migrations`, `src/config/database.ts` | MD-01 à MD-11 | Migration initiale jouée sur base vide. |
-| E0-06 | CI lint, typecheck, tests, migration à blanc | `.github/workflows` | RC-09 | Une branche cassée est refusée. |
-| E0-07 | Squelette OpenAPI et schémas zod | `src/shared/schemas`, `openapi.yaml` | §6 | La spécification est générée et versionnée. |
+| E0-05 | Sequelize, migrations, conventions | `db/migrations`, `src/config/database.ts` | MD-01 à MD-11 | Migration initiale jouée sur base vide **et** sur base `DEMO`. |
+| E0-06 | Workflow `ci.yml` : lint, typecheck, tests, migration à blanc, build | `.github/workflows/ci.yml` | RC-09 | Les checks sont requis sur `main` ; une branche cassée est refusée. |
+| E0-07 | Squelette OpenAPI et schémas zod | `src/shared/schemas`, `openapi.yaml` | §6 | La spécification est générée, publiée en artefact et versionnée. |
 | E0-08 | ADR monolithe modulaire et mise à jour du document 03 | `docs/adr/001-monolithe.md` | RC-07 | Le document 03 ne recommande plus NestJS/PostgreSQL sans mention de l'arbitrage. |
+| E0-09 | Conteneur de développement GitHub Codespaces | `.devcontainer/devcontainer.json` | §12.1 | Un Codespace démarre avec Node, MySQL et les extensions utiles, sans installation manuelle. |
+| E0-10 | Protection de branche, environnements et secrets | réglages GitHub | §12.2 | `main` protégée, environnements `recette` et `production` créés, secrets référencés mais absents du dépôt. |
 
 ### E1 — Comptes, accès et audit
 
