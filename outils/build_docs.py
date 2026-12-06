@@ -79,6 +79,12 @@ DOCUMENTS = [
         "sous_titre": "Une boutique en ligne plutôt qu'une place de marché : ce que chaque option engage",
     },
     {
+        "source": "docs/08-plan-developpement-node-express-mysql.md",
+        "sortie": "08-Plan-developpement-Node-Express-MySQL.docx",
+        "titre": "Plan de développement Node.js, Express, MySQL et Sequelize",
+        "sous_titre": "Réalisation end to end, tracée sur les douleurs du dossier",
+    },
+    {
         "source": "annexes/regles-de-gestion.md",
         "sortie": "A1-Regles-de-gestion.docx",
         "titre": "Annexe A1 — Règles de gestion",

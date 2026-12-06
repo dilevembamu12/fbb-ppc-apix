@@ -28,6 +28,7 @@ L'objectif stratégique est double : **verrouiller la relation PPC ↔ client fi
 | 02 | [Spécifications fonctionnelles](docs/02-specifications-fonctionnelles.md) | 12 modules, récits utilisateurs, critères d'acceptation | Produit, métier PPC, développement |
 | 03 | [Architecture technique](docs/03-architecture-technique.md) | Vue d'ensemble, stack, données, API, hors-ligne, sécurité | Direction technique, DSI PPC |
 | 04 | [Argumentaire commercial](docs/04-argumentaire-commercial.md) | Positionnement, grille comparative, objections, modèle économique | Direction commerciale FBB |
+| 08 | [Plan de développement Node.js, Express et MySQL](docs/08-plan-developpement-node-express-mysql.md) | Phases de livraison, traçabilité des douleurs, critères de validation et périmètre minimal | Produit, métier PPC, développement |
 | A1 | [Règles de gestion](annexes/regles-de-gestion.md) | Règles numérotées et opposables (paiement, groupage, litiges) | Métier, développement, juridique |
 | A2 | [Questions ouvertes PPC](annexes/questions-ouvertes-ppc.md) | Points à trancher avec PPC avant engagement | Chef de projet |
 
