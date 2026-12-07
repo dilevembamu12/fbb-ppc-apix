@@ -1135,9 +1135,9 @@ Avant d'écrire la première ligne de code métier, les éléments suivants doiv
 | Hébergement local retenu | GitHub construit l'image mais n'héberge pas | **Fait** — Docker Compose, décision du 07/12/2026 |
 | Validation du périmètre pilote par PPC | Porte de sortie E0 | **Non bloquant** — validation verbale, à formaliser plus tard |
 
-**Verdict de démarrage.** E0, E1 et E2 sont livrés ; E4 peut être développé derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant réception de la spécification Flexpaie (`Q-68`)**, et **aucun MVP complet n'est annoncé avant la démonstration de l'encaissement USSD/SMS (`Q-69`)**.
+**Verdict de démarrage.** E0 à E4 (noyau) sont livrés ; E5 peut démarrer. **Aucun flux financier réel ne démarre avant réception de la spécification Flexpaie (`Q-68`)**, et **aucun MVP complet n'est annoncé avant la démonstration de l'encaissement USSD/SMS (`Q-69`)**.
 
-**État au 07/12/2026.** E0 (socle, CI, migrations), E1 (comptes, OTP, sessions JWT, RBAC, KYC, plafonds, audit chaîné), E2 (produits, prix versionnés, zones, axes, engins, barèmes, paramètres, canaux de paiement) et E3 (cotation, calcul du transport en entiers, numérotation atomique, réservation, expiration, remplacement, PDF) sont livrés dans `fbb-ppc-platform` et fusionnés sur `main` (PR #5, commit `8ff9436`, CI `47725603954` verte). E4 — paiement — est le prochain lot ; le réel reste bloqué par `Q-68`. Le suivi détaillé est tenu dans `ETAT.md` à la racine du dépôt de code.
+**État au 07/12/2026.** E0 (socle, CI, migrations), E1 (comptes, OTP, sessions JWT, RBAC, KYC, plafonds, audit chaîné), E2 (produits, prix versionnés, zones, axes, engins, barèmes, paramètres, canaux de paiement), E3 (cotation, calcul du transport en entiers, numérotation atomique, réservation, expiration, remplacement, PDF) et E4 (paiement idempotent, webhook signé, provision transport, remboursement, rattrapage) sont livrés dans `fbb-ppc-platform` et fusionnés sur `main` (PR #6, commit `d4d1d23`, CI `47727805768` verte). Le noyau E4 fonctionne avec l'adaptateur mock ; le paiement réel Flexpaie reste bloqué par `Q-68`, et l'encaissement espèces/virement au-delà du seuil reste à spécifier. E5 — bon de commande — est le prochain lot. Le suivi détaillé est tenu dans `ETAT.md` à la racine du dépôt de code.
 
 ---
 
