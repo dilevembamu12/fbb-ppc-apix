@@ -4,6 +4,8 @@
 
 > **Statut.** Proposition de réalisation, version 1.0. Ce plan applique la pile demandée : Node.js, Express, MySQL et Sequelize. Il ne remplace ni les spécifications fonctionnelles (document 02) pour le comportement attendu, ni l'annexe A1 pour les règles opposables, ni l'annexe A2 pour les décisions encore ouvertes. En cas de divergence, ces trois documents font foi.
 >
+> **Suivi opérationnel.** L'état réel — ce qui est fait, ce qui reste et la prochaine étape — est tenu dans le fichier [`ETAT.md`](https://github.com/dilevembamu12/fbb-ppc-platform/blob/main/ETAT.md) du dépôt de code. Il est mis à jour à chaque fusion et prévaut sur toute projection de ce plan.
+>
 > **Ce que ce plan engage.** L'architecture, le découpage, l'ordre de construction et les critères de sortie. **Ce qu'il n'engage pas** : un calendrier ferme, un prix, ni une intégration dont le contrat n'a pas été fourni par PPC.
 
 ---
