@@ -991,6 +991,7 @@ Si PPC impose un dépôt unique, le code peut rester dans `fbb-ppc-apix`, mais l
 | Workflow | Déclencheur | Contenu | Statut requis |
 |---|---|---|---|
 | `ci.yml` | `pull_request`, `push` sur `main` | Lint, typage, tests unitaires, tests d'intégration avec MySQL, migrations à blanc, tests de contrat, build | Oui, bloquant |
+| `verrou.yml` | Manuel | Régénère `package-lock.json` après ajout d'une dépendance et publie l'artefact | Non |
 | `securite.yml` | `pull_request`, planification hebdomadaire | `npm audit`, CodeQL, contrôle des dépendances | Oui, bloquant sur vulnérabilité critique |
 | `image.yml` | `push` sur `main`, étiquette | Image Docker poussée dans GitHub Container Registry, SBOM | Oui |
 | `deploiement-recette.yml` | `workflow_run` de `ci.yml` réussi | Migration, déploiement recette, test de santé | Automatique |
@@ -1133,6 +1134,8 @@ Avant d'écrire la première ligne de code métier, les éléments suivants doiv
 | Validation du périmètre pilote par PPC | Porte de sortie E0 | **Non bloquant** — validation verbale, à formaliser plus tard |
 
 **Verdict de démarrage.** E0, E1 et E2 peuvent démarrer dès que le dépôt de code et la CI existent. E3 et E4 peuvent être développés derrière des paramètres et des mocks. **Aucun flux financier réel ne démarre avant réception de la spécification Flexpaie (`Q-68`)**, et **aucun MVP complet n'est annoncé avant la démonstration de l'encaissement USSD/SMS (`Q-69`)**.
+
+**État au 07/12/2026.** E0 (socle, CI, migrations) et E1 (comptes, OTP, sessions JWT, RBAC, KYC, plafonds, audit chaîné) sont livrés dans `fbb-ppc-platform` et fusionnés sur `main`. La CI est verte à chaque fusion. E2 — catalogue, prix et barèmes — est le prochain lot.
 
 ---
 
