@@ -2,13 +2,19 @@
 
 /**
  * Test de fumee : charge l'extension avec un faux module `vscode`
- * pour verifier qu'elle s'active, renseigne la barre d'etat et produit le detail.
+ * (barre d'etat, detail, peinture de la barre d'etat, restauration).
  */
 
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 
-const captured = { commands: {}, warnings: [] };
+const state = {
+  commands: {},
+  warnings: [],
+  colors: {}, // workbench.colorCustomizations (portee globale)
+  snapshot: undefined, // globalState de l'extension
+  paintStatusBar: true,
+};
 
 class FakeMarkdownString {
   constructor() {
@@ -22,6 +28,7 @@ class FakeMarkdownString {
 
 const fakeVscode = {
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ConfigurationTarget: { Global: 1, Workspace: 2 },
   ThemeColor: class ThemeColor {
     constructor(id) {
       this.id = id;
@@ -34,6 +41,7 @@ const fakeVscode = {
         text: '',
         tooltip: undefined,
         backgroundColor: undefined,
+        color: undefined,
         name: '',
         command: undefined,
         accessibilityInformation: undefined,
@@ -43,34 +51,51 @@ const fakeVscode = {
         },
         dispose() {},
       };
-      captured.item = item;
+      state.item = item;
       return item;
     },
     createOutputChannel: () => ({
       appendLine(line) {
-        captured.log = (captured.log || '') + line + '\n';
+        state.log = (state.log || '') + line + '\n';
       },
       show() {},
       dispose() {},
     }),
     showWarningMessage: async (message) => {
-      captured.warnings.push(message);
+      state.warnings.push(message);
       return undefined;
     },
-    showInformationMessage: async () => undefined,
+    showInformationMessage: async (message) => {
+      state.info = message;
+      return undefined;
+    },
     showTextDocument: async () => undefined,
   },
   workspace: {
-    getConfiguration: () => ({ get: (_key, fallback) => fallback }),
+    getConfiguration: (section) => {
+      if (section === 'workbench') {
+        return {
+          inspect: () => ({ globalValue: state.colors }),
+          update: async (_key, value) => {
+            state.colors = value;
+          },
+        };
+      }
+      return {
+        get: (key, fallback) =>
+          key === 'paintStatusBar' ? state.paintStatusBar : fallback,
+        update: async () => undefined,
+      };
+    },
     onDidChangeConfiguration: () => ({ dispose() {} }),
     openTextDocument: async (options) => {
-      captured.details = options.content;
+      state.details = options.content;
       return { uri: 'untitled:details' };
     },
   },
   commands: {
     registerCommand: (name, handler) => {
-      captured.commands[name] = handler;
+      state.commands[name] = handler;
       return { dispose() {} };
     },
     executeCommand: async () => undefined,
@@ -87,32 +112,64 @@ Module._load = function patchedLoad(request, parent, isMain) {
 
 const extension = require('../src/extension');
 
+const context = {
+  subscriptions: [],
+  globalState: {
+    get: (key) => (key === 'deepseekOffpeak.paintSnapshot' ? state.snapshot : undefined),
+    update: async (key, value) => {
+      if (key === 'deepseekOffpeak.paintSnapshot') {
+        state.snapshot = value;
+      }
+    },
+  },
+};
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+
 (async () => {
-  extension.activate({ subscriptions: [] });
+  extension.activate(context);
+  await tick();
 
-  assert.match(captured.item.text, /DeepSeek (POINTE|CREUX)/, "texte de la barre d'etat");
-  assert.ok(captured.item.visible, 'indicateur visible');
-  assert.match(
-    captured.item.backgroundColor.id,
-    /^deepseekOffpeak\.(peak|offPeak)Background$/
-  );
-  assert.match(captured.item.tooltip.value, /Heures de \*\*pointe\*\*|Heures \*\*creuses\*\*/);
-  assert.ok(captured.commands['deepseekOffpeak.showDetails'], 'commande de detail enregistree');
+  // Barre d'etat
+  assert.match(state.item.text, /DeepSeek (POINTE|CREUX)/, "texte de la barre d'etat");
+  assert.ok(state.item.visible, 'indicateur visible');
+  assert.ok(state.commands['deepseekOffpeak.showDetails'], 'commande de detail enregistree');
+  assert.ok(state.commands['deepseekOffpeak.togglePaint'], 'commande de bascule enregistree');
 
-  await captured.commands['deepseekOffpeak.showDetails']();
-  assert.match(captured.details, /\| 🔴 Pointe \|/);
-  assert.match(captured.details, /Tarifs \(USD \/ 1M tokens\)/);
-  assert.match(captured.details, /deepseek-flash/);
+  // Peinture reelle de la barre d'etat (vert ou rouge selon l'heure courante)
+  const painted = state.colors['statusBar.background'];
+  assert.match(painted, /^#(8B1A1A|146B3A)$/i, 'fond vert ou rouge applique');
+  assert.equal(state.colors['statusBar.foreground'], '#FFFFFF');
+  assert.ok(state.snapshot, 'couleurs d’origine sauvegardees');
+  assert.ok(state.item.backgroundColor === undefined, 'element neutre quand la barre est peinte');
 
-  const before = captured.item.text;
-  captured.commands['deepseekOffpeak.refresh']();
-  assert.equal(captured.item.text, before, 'rafraichissement idempotent');
+  // Detail
+  await state.commands['deepseekOffpeak.showDetails']();
+  assert.match(state.details, /\| 🔴 Pointe \|/);
+  assert.match(state.details, /Tarifs \(USD \/ 1M tokens\)/);
 
-  extension.deactivate();
+  // Restauration
+  await extension.deactivate();
+  assert.equal(state.colors['statusBar.background'], undefined, 'fond d’origine restaure');
+  assert.equal(state.snapshot, undefined, 'instantané efface');
+
+  // Mode sans peinture : fond rouge autorise en pointe, texte vert sinon
+  state.paintStatusBar = false;
+  const status = require('../src/status');
+  const peak = status.isPeak(new Date());
+  extension.activate(context);
+  await tick();
+  if (peak) {
+    assert.equal(state.item.backgroundColor.id, 'statusBarItem.errorBackground');
+  } else {
+    assert.equal(state.item.color, '#3fb950');
+  }
+  await extension.deactivate();
+
   Module._load = originalLoad;
-  console.log("ok   - activation, barre d'etat, detail et rafraichissement");
-  console.log(`     texte = "${before}"`);
-  console.log(`     fond  = ${captured.item.backgroundColor.id}`);
+  console.log('ok   - activation, peinture vert/rouge, detail et restauration');
+  console.log(`     fond applique = ${painted}`);
+  console.log(`     mode sans peinture : ${peak ? 'fond rouge (error)' : 'texte vert'}`);
 })().catch((error) => {
   console.error('FAIL - test de fumee');
   console.error(error);

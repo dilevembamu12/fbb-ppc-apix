@@ -4,9 +4,24 @@ const vscode = require('vscode');
 const status = require('./status');
 
 const SECTION = 'deepseekOffpeak';
-const PEAK_BACKGROUND = 'deepseekOffpeak.peakBackground';
-const OFF_PEAK_BACKGROUND = 'deepseekOffpeak.offPeakBackground';
 const OUTPUT_CHANNEL_NAME = 'DeepSeek Heures Creuses';
+
+/**
+ * VS Code n'accepte que deux couleurs de fond pour un élément de barre d'état
+ * (`statusBarItem.errorBackground` = rouge, `statusBarItem.warningBackground` = jaune) :
+ * toute autre couleur passée à `StatusBarItem.backgroundColor` est silencieusement ignorée
+ * (cf. ExtHostStatusBarEntry.ALLOWED_BACKGROUND_COLORS).
+ *
+ * Pour obtenir un vrai fond VERT / ROUGE, l'extension colore donc la barre d'état
+ * entière via `workbench.colorCustomizations` (statusBar.background/foreground),
+ * en sauvegardant puis en restaurant les valeurs d'origine de l'utilisateur.
+ */
+const WORKBENCH_COLORS_KEY = 'workbench.colorCustomizations';
+const MANAGED_KEYS = ['statusBar.background', 'statusBar.foreground'];
+const SNAPSHOT_KEY = 'deepseekOffpeak.paintSnapshot';
+const DEFAULT_PEAK_COLOR = '#8B1A1A';
+const DEFAULT_OFF_PEAK_COLOR = '#146B3A';
+const UNSET = Symbol('unset');
 
 /** Tarifs publics (USD par million de tokens) — api-docs.deepseek.com/quick_start/pricing */
 const PRICES = [
@@ -26,6 +41,9 @@ let statusBarItem;
 let timer;
 let lastState;
 let output;
+let extensionContext;
+let paintedColor = UNSET;
+let paintQueue = Promise.resolve();
 
 function readConfig() {
   const config = vscode.workspace.getConfiguration(SECTION);
@@ -37,6 +55,9 @@ function readConfig() {
     refreshSeconds: Math.max(5, config.get('refreshSeconds', 20)),
     notifyOnPeak: config.get('notifyOnPeak', true),
     notifyOnOffPeak: config.get('notifyOnOffPeak', false),
+    paintStatusBar: config.get('paintStatusBar', true),
+    peakColor: config.get('peakColor', DEFAULT_PEAK_COLOR),
+    offPeakColor: config.get('offPeakColor', DEFAULT_OFF_PEAK_COLOR),
   };
 }
 
@@ -83,7 +104,7 @@ function shortDelay(ms) {
 function utcMinuteToLocalLabel(minuteOfDay) {
   const offsetMinutes = -new Date().getTimezoneOffset();
   const localMinute =
-    ((minuteOfDay + offsetMinutes) % status.MINUTES_PER_DAY + status.MINUTES_PER_DAY) %
+    (((minuteOfDay + offsetMinutes) % status.MINUTES_PER_DAY) + status.MINUTES_PER_DAY) %
     status.MINUTES_PER_DAY;
   const hours = Math.floor(localMinute / 60);
   const minutes = localMinute % 60;
@@ -133,25 +154,109 @@ function buildTooltip(info, config) {
 
   if (info.next) {
     const goingToOffPeak = info.next.to === status.OFF_PEAK;
-    const label = goingToOffPeak
-      ? 'Fin de la pointe'
-      : 'Début de la prochaine pointe';
+    const label = goingToOffPeak ? 'Fin de la pointe' : 'Début de la prochaine pointe';
     tooltip.appendMarkdown(
       `\n**${label}** dans **${formatDelay(info.next.at.getTime() - info.at.getTime())}** ` +
         `(${localTime(info.next.at)}).\n`
     );
   }
   tooltip.appendMarkdown('\n---\n');
-  tooltip.appendMarkdown('Tarifs USD / 1M tokens — `creux` → `pointe`\n\n');
-  PRICES.forEach((price) => {
-    tooltip.appendMarkdown(
-      `- \`${price.model}\` : entrée ${price.offPeak.cacheMiss} → ${price.peak.cacheMiss} · ` +
-        `sortie ${price.offPeak.output} → ${price.peak.output}\n`
-    );
-  });
-  tooltip.appendMarkdown('\n_Cliquer pour ouvrir le détail et les réglages._');
+  tooltip.appendMarkdown(
+    config.paintStatusBar
+      ? `_Barre d'état teintée en ${info.peak ? 'rouge' : 'vert'} — cliquer pour le détail._`
+      : '_Cliquer pour le détail et les réglages._'
+  );
   return tooltip;
 }
+
+// --- Peinture de la barre d'état (fond vert / rouge réel) -------------------
+
+function readGlobalColors() {
+  const inspect = vscode.workspace
+    .getConfiguration('workbench')
+    .inspect('colorCustomizations');
+  const value = inspect && inspect.globalValue;
+  return value && typeof value === 'object' ? { ...value } : {};
+}
+
+async function writeGlobalColors(colors) {
+  await vscode.workspace
+    .getConfiguration('workbench')
+    .update('colorCustomizations', colors, vscode.ConfigurationTarget.Global);
+}
+
+async function takeSnapshotIfNeeded(colors) {
+  const existing = extensionContext.globalState.get(SNAPSHOT_KEY);
+  if (existing) {
+    return;
+  }
+  const snapshot = {};
+  for (const key of MANAGED_KEYS) {
+    snapshot[key] = Object.prototype.hasOwnProperty.call(colors, key) ? colors[key] : null;
+  }
+  await extensionContext.globalState.update(SNAPSHOT_KEY, snapshot);
+}
+
+async function applyPaint(color) {
+  const colors = readGlobalColors();
+  await takeSnapshotIfNeeded(colors);
+  colors['statusBar.background'] = color;
+  colors['statusBar.foreground'] = '#FFFFFF';
+  await writeGlobalColors(colors);
+}
+
+async function restorePaint() {
+  const snapshot = extensionContext.globalState.get(SNAPSHOT_KEY);
+  if (!snapshot) {
+    return;
+  }
+  const colors = readGlobalColors();
+  for (const key of MANAGED_KEYS) {
+    const previous = Object.prototype.hasOwnProperty.call(snapshot, key) ? snapshot[key] : null;
+    if (previous === null || previous === undefined) {
+      delete colors[key];
+    } else {
+      colors[key] = previous;
+    }
+  }
+  await writeGlobalColors(colors);
+  await extensionContext.globalState.update(SNAPSHOT_KEY, undefined);
+}
+
+function syncPaint(info, config) {
+  const desired = config.paintStatusBar
+    ? info.peak
+      ? config.peakColor
+      : config.offPeakColor
+    : null;
+
+  if (desired === paintedColor) {
+    return;
+  }
+
+  paintQueue = paintQueue
+    .then(async () => {
+      if (desired) {
+        await applyPaint(desired);
+      } else {
+        await restorePaint();
+      }
+      paintedColor = desired;
+      if (output) {
+        output.appendLine(
+          `${new Date().toISOString()} — fond barre d'état : ${desired || 'couleurs d’origine'}`
+        );
+      }
+    })
+    .catch((error) => {
+      paintedColor = UNSET;
+      if (output) {
+        output.appendLine(`Erreur de peinture de la barre d'état : ${error}`);
+      }
+    });
+}
+
+// --- Rendu ------------------------------------------------------------------
 
 function render() {
   const config = readConfig();
@@ -159,9 +264,20 @@ function render() {
 
   statusBarItem.text = statusText(info, config);
   statusBarItem.tooltip = buildTooltip(info, config);
-  statusBarItem.backgroundColor = new vscode.ThemeColor(
-    info.peak ? PEAK_BACKGROUND : OFF_PEAK_BACKGROUND
-  );
+
+  if (config.paintStatusBar) {
+    // La couleur est portée par toute la barre : l'élément reste neutre.
+    statusBarItem.backgroundColor = undefined;
+    statusBarItem.color = undefined;
+  } else if (info.peak) {
+    // Seul fond autorisé par l'API pour un élément : rouge (error) / jaune (warning).
+    statusBarItem.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
+    statusBarItem.color = undefined;
+  } else {
+    statusBarItem.backgroundColor = undefined;
+    statusBarItem.color = '#3fb950';
+  }
+
   statusBarItem.accessibilityInformation = {
     label: info.peak
       ? 'DeepSeek API en heures de pointe, tarif plein'
@@ -170,14 +286,12 @@ function render() {
 
   handleTransitions(info, config);
   lastState = info.state;
+  syncPaint(info, config);
   return info;
 }
 
 function handleTransitions(info, config) {
-  if (!lastState) {
-    return;
-  }
-  if (info.state === lastState) {
+  if (!lastState || info.state === lastState) {
     return;
   }
   if (info.peak && config.notifyOnPeak) {
@@ -195,7 +309,9 @@ function handleTransitions(info, config) {
   }
   if (!info.peak && config.notifyOnOffPeak) {
     vscode.window.showInformationMessage(
-      `DeepSeek API : heures creuses (−50 %) jusqu'à ${localTime(info.next ? info.next.at : info.at)}.`
+      `DeepSeek API : heures creuses (−50 %) jusqu'à ${
+        localTime(info.next ? info.next.at : info.at)
+      }.`
     );
   }
 }
@@ -265,12 +381,30 @@ function detailsMarkdown(info, config) {
     );
   });
   lines.push('');
+  lines.push('## Couleurs');
+  lines.push('');
+  lines.push(
+    `Fond de barre d'état : ${config.paintStatusBar ? 'activé' : 'désactivé'} (` +
+      '`deepseekOffpeak.paintStatusBar`).'
+  );
+  lines.push('');
+  lines.push(
+    "L'API VS Code n'autorise que deux fonds pour un élément de barre d'état (rouge et jaune) : " +
+      "le vert est obtenu en teintant toute la barre via `workbench.colorCustomizations` " +
+      '(`statusBar.background` / `statusBar.foreground`), les valeurs d’origine étant restaurées ' +
+      "quand l'option est désactivée."
+  );
+  lines.push('');
+  lines.push(`- Pointe : \`${config.peakColor}\``);
+  lines.push(`- Creux : \`${config.offPeakColor}\``);
+  lines.push('');
   lines.push('## Réglages');
   lines.push('');
   lines.push('- `deepseekOffpeak.peakRanges` : créneaux de pointe en UTC (défaut `01:00-04:00`, `06:00-10:00`).');
   lines.push('- `deepseekOffpeak.holidays` : jours fériés chinois `AAAA-MM-JJ` (aucun par défaut).');
   lines.push('- `deepseekOffpeak.showCountdown` : afficher le compte à rebours dans la barre d’état.');
   lines.push('- `deepseekOffpeak.notifyOnPeak` : alerte à l’entrée en heures de pointe.');
+  lines.push('- `deepseekOffpeak.paintStatusBar` : fond vert / rouge de la barre d’état.');
   lines.push('');
   lines.push(
     '_Source : api-docs.deepseek.com/quick_start/pricing — les tarifs et créneaux peuvent évoluer._'
@@ -289,12 +423,10 @@ async function showDetails() {
 }
 
 function activate(context) {
+  extensionContext = context;
   output = vscode.window.createOutputChannel(OUTPUT_CHANNEL_NAME);
 
-  statusBarItem = vscode.window.createStatusBarItem(
-    vscode.StatusBarAlignment.Right,
-    90
-  );
+  statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90);
   statusBarItem.name = 'DeepSeek API';
   statusBarItem.command = 'deepseekOffpeak.showDetails';
   statusBarItem.show();
@@ -305,6 +437,21 @@ function activate(context) {
     vscode.commands.registerCommand('deepseekOffpeak.refresh', () => {
       render();
       schedule();
+    }),
+    vscode.commands.registerCommand('deepseekOffpeak.togglePaint', async () => {
+      const config = vscode.workspace.getConfiguration(SECTION);
+      const current = config.get('paintStatusBar', true);
+      await config.update('paintStatusBar', !current, vscode.ConfigurationTarget.Global);
+      vscode.window.showInformationMessage(
+        `Fond vert/rouge de la barre d'état : ${!current ? 'activé' : 'désactivé'}.`
+      );
+    }),
+    vscode.commands.registerCommand('deepseekOffpeak.restoreColors', async () => {
+      await restorePaint();
+      paintedColor = UNSET;
+      vscode.window.showInformationMessage(
+        "Couleurs d'origine de la barre d'état restaurées."
+      );
     }),
     vscode.commands.registerCommand('deepseekOffpeak.logStatus', () => {
       const info = render();
@@ -338,10 +485,18 @@ function activate(context) {
   });
 }
 
-function deactivate() {
+async function deactivate() {
   if (timer) {
     clearTimeout(timer);
     timer = undefined;
+  }
+  // On rend la barre d'état dans son état d'origine : aucune personnalisation ne doit rester
+  // dans les réglages si l'extension est désactivée ou désinstallée.
+  try {
+    await paintQueue;
+    await restorePaint();
+  } catch {
+    // Rien à faire : la fenêtre se ferme.
   }
 }
 

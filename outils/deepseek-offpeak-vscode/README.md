@@ -48,17 +48,29 @@ Pour développer / déboguer : ouvrir ce dossier dans VS Code et lancer `F5` ("R
 | `deepseekOffpeak.refreshSeconds` | `20` | fréquence de rafraîchissement |
 | `deepseekOffpeak.notifyOnPeak` | `true` | alerte à l'entrée en pointe |
 | `deepseekOffpeak.notifyOnOffPeak` | `false` | notification au retour en creux |
+| `deepseekOffpeak.paintStatusBar` | `true` | fond **vert / rouge** de toute la barre d'état |
+| `deepseekOffpeak.peakColor` | `#8B1A1A` | couleur de fond en heures de pointe |
+| `deepseekOffpeak.offPeakColor` | `#146B3A` | couleur de fond en heures creuses |
 
-### Couleurs
+### Couleurs : pourquoi toute la barre ?
 
-Les couleurs sont des couleurs de thème (`contributes.colors`), donc surchargeables sans toucher au code :
+L'API VS Code n'accepte **que deux** couleurs de fond pour un élément de barre d'état (`statusBarItem.errorBackground` = rouge, `statusBarItem.warningBackground` = jaune) ; toute autre valeur est silencieusement ignorée (cf. `ExtHostStatusBarEntry.ALLOWED_BACKGROUND_COLORS` dans le code de VS Code). Un fond vert n'est donc pas possible sur l'élément lui-même.
 
-```json
+L'extension teinte donc **toute la barre d'état** via `workbench.colorCustomizations` :
+
+```jsonc
 "workbench.colorCustomizations": {
-  "deepseekOffpeak.offPeakBackground": "#15803d",
-  "deepseekOffpeak.peakBackground": "#b91c1c"
+  "statusBar.background": "#146B3A", // vert en creux, #8B1A1A en pointe
+  "statusBar.foreground": "#FFFFFF"
 }
 ```
+
+Les valeurs d'origine de ces deux clés sont **sauvegardées** puis **restaurées** dès que l'option est désactivée ou l'extension désactivée/fermée. Pour revenir immédiatement au thème d'origine :
+
+- commande `DeepSeek: Restaurer les couleurs d'origine de la barre d'état`, ou
+- `deepseekOffpeak.paintStatusBar: false`.
+
+Si la teinte de la barre n'est pas souhaitée, désactivez `paintStatusBar` : en heures de pointe l'élément passe alors en fond **rouge** (seule couleur autorisée pour un élément) et en heures creuses son texte passe en **vert**.
 
 ### Jours fériés chinois
 
@@ -72,6 +84,8 @@ Les couleurs sont des couleurs de thème (`contributes.colors`), donc surchargea
 
 - `DeepSeek: Afficher le detail des heures creuses`
 - `DeepSeek: Rafraichir l'indicateur`
+- `DeepSeek: Activer/desactiver le fond vert-rouge de la barre d'etat`
+- `DeepSeek: Restaurer les couleurs d'origine de la barre d'etat`
 - `DeepSeek: Journaliser l'etat courant` (canal *DeepSeek Heures Creuses*)
 
 ## Tests

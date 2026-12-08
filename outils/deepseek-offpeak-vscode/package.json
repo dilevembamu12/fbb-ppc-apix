@@ -2,7 +2,7 @@
   "name": "deepseek-offpeak",
   "displayName": "DeepSeek Heures Creuses",
   "description": "Indicateur dans la barre d'état : vert = heures creuses DeepSeek API (−50 %), rouge = heures de pointe. Pour consommer moins de crédit.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "h360-dev",
   "license": "MIT",
   "engines": {
@@ -36,6 +36,16 @@
       {
         "command": "deepseekOffpeak.refresh",
         "title": "Rafraichir l'indicateur",
+        "category": "DeepSeek"
+      },
+      {
+        "command": "deepseekOffpeak.togglePaint",
+        "title": "Activer/desactiver le fond vert-rouge de la barre d'etat",
+        "category": "DeepSeek"
+      },
+      {
+        "command": "deepseekOffpeak.restoreColors",
+        "title": "Restaurer les couleurs d'origine de la barre d'etat",
         "category": "DeepSeek"
       },
       {
@@ -94,31 +104,26 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "Afficher une notification quand les heures creuses reviennent."
+        },
+        "deepseekOffpeak.paintStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Teinter **toute la barre d'etat** en vert (creux) / rouge (pointe) via `workbench.colorCustomizations`. Les valeurs d'origine de `statusBar.background` et `statusBar.foreground` sont sauvegardees puis restaurees quand l'option est desactivee ou l'extension desactivee."
+        },
+        "deepseekOffpeak.peakColor": {
+          "type": "string",
+          "default": "#8B1A1A",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "markdownDescription": "Couleur de fond de la barre d'etat en heures de pointe (rouge par defaut)."
+        },
+        "deepseekOffpeak.offPeakColor": {
+          "type": "string",
+          "default": "#146B3A",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "markdownDescription": "Couleur de fond de la barre d'etat en heures creuses (vert par defaut)."
         }
       }
-    },
-    "colors": [
-      {
-        "id": "deepseekOffpeak.offPeakBackground",
-        "description": "Fond de l'indicateur en heures creuses (vert).",
-        "defaults": {
-          "dark": "#166534",
-          "light": "#2e7d32",
-          "highContrast": "#15803d",
-          "highContrastLight": "#15803d"
-        }
-      },
-      {
-        "id": "deepseekOffpeak.peakBackground",
-        "description": "Fond de l'indicateur en heures de pointe (rouge).",
-        "defaults": {
-          "dark": "#991b1b",
-          "light": "#c62828",
-          "highContrast": "#b91c1c",
-          "highContrastLight": "#b91c1c"
-        }
-      }
-    ]
+    }
   },
   "scripts": {
     "test": "node test/status.test.js && node test/extension.smoke.test.js",
