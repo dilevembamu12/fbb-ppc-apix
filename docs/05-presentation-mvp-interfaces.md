@@ -598,37 +598,51 @@ Légende : **L** lecture, **C** création ou saisie, **V** validation ou décisi
 
 ![Planche A.9 — IF-06 Back-office PPC : instruction d'un litige|25](assets/wireframes/p09-backoffice-litige.png)
 
-![Planche A.10 — IF-07 Console dépôt : réception d'un bon|23](assets/wireframes/p10-depot-reception.png)
+![Planche A.10 — IF-06 Back-office PPC : catalogue et prix, publication versionnée|25](assets/wireframes/p26-backoffice-catalogue.png)
 
-![Planche A.11 — IF-09 Console des canaux : tableau des canaux externes|25](assets/wireframes/p11-canaux-tableau.png)
+![Planche A.11 — IF-06 Back-office PPC : zones, axes et barème, simulation d'impact obligatoire|25](assets/wireframes/p27-backoffice-bareme.png)
 
-![Planche A.12 — IF-09 Console des canaux : règles de routage des messages|25](assets/wireframes/p12-canaux-routage.png)
+![Planche A.12 — IF-06 Back-office PPC : transporteurs, pièces, échéances et décision motivée|25](assets/wireframes/p28-backoffice-transporteurs.png)
 
-![Planche A.13 — IF-09 Console des canaux : reprise humaine d'une conversation|25](assets/wireframes/p13-canaux-conversations.png)
+![Planche A.13 — IF-06 Back-office PPC : provisions et règlements du transport sur preuve|25](assets/wireframes/p29-backoffice-provisions.png)
 
-![Planche A.14 — IF-10 Chatbot WhatsApp : identification et commande guidée|24](assets/wireframes/p14-whatsapp-identification-cotation.png)
+![Planche A.14 — IF-06 Back-office PPC : comptes clients, paliers, plafonds et vérification|25](assets/wireframes/p30-backoffice-comptes.png)
 
-![Planche A.15 — IF-10 Chatbot WhatsApp : paiement et bon de commande|24](assets/wireframes/p15-whatsapp-paiement-bon.png)
+![Planche A.15 — IF-06 Back-office PPC : journal d'audit, chaîne SHA-256 vérifiable|25](assets/wireframes/p31-backoffice-audit.png)
 
-![Planche A.16 — Flux 1, parcours conversationnel WhatsApp de la question au bon|25](assets/wireframes/p16-flux-conversation.png)
+![Planche A.16 — IF-06 Back-office PPC : utilisateurs PPC et permissions par rôle|25](assets/wireframes/p32-backoffice-utilisateurs.png)
 
-![Planche A.17 — Flux 2, automatisation des messages sortants et repli humain|25](assets/wireframes/p17-flux-automatisation.png)
+![Planche A.17 — IF-07 Console dépôt : réception d'un bon|23](assets/wireframes/p10-depot-reception.png)
 
-![Planche A.18 — IF-09 Console des canaux : modèles de messages et variables|25](assets/wireframes/p18-canaux-modeles.png)
+![Planche A.18 — IF-09 Console des canaux : tableau des canaux externes|25](assets/wireframes/p11-canaux-tableau.png)
 
-![Planche A.19 — IF-09 Console des canaux : bac à sable avant ouverture|25](assets/wireframes/p19-canaux-bac-a-sable.png)
+![Planche A.19 — IF-09 Console des canaux : règles de routage des messages|25](assets/wireframes/p12-canaux-routage.png)
 
-![Planche A.20 — Géolocalisation côté client : suivi de la commande et dossier de preuve|24](assets/wireframes/p20-geolocalisation-suivi-preuve.png)
+![Planche A.20 — IF-09 Console des canaux : reprise humaine d'une conversation|25](assets/wireframes/p13-canaux-conversations.png)
 
-![Planche A.21 — Géolocalisation côté chauffeur : détail de la course et positions transmises|24](assets/wireframes/p21-geolocalisation-chauffeur.png)
+![Planche A.21 — IF-10 Chatbot WhatsApp : identification et commande guidée|24](assets/wireframes/p14-whatsapp-identification-cotation.png)
 
-![Planche A.22 — Parité · USSD : menu principal, cotation et paiement dans la session|24](assets/wireframes/p22-parite-ussd.png)
+![Planche A.22 — IF-10 Chatbot WhatsApp : paiement et bon de commande|24](assets/wireframes/p15-whatsapp-paiement-bon.png)
 
-![Planche A.23 — Parité · SMS : commande, paiement et bon en code de retrait|24](assets/wireframes/p23-parite-sms.png)
+![Planche A.23 — Flux 1, parcours conversationnel WhatsApp de la question au bon|25](assets/wireframes/p16-flux-conversation.png)
 
-![Planche A.24 — Parité · Telegram : commande par bot, cotation et bon|24](assets/wireframes/p24-parite-telegram.png)
+![Planche A.24 — Flux 2, automatisation des messages sortants et repli humain|25](assets/wireframes/p17-flux-automatisation.png)
 
-![Planche A.25 — Parité · E-mail : cotation et lien de paiement signé|25](assets/wireframes/p25-parite-email.png)
+![Planche A.25 — IF-09 Console des canaux : modèles de messages et variables|25](assets/wireframes/p18-canaux-modeles.png)
+
+![Planche A.26 — IF-09 Console des canaux : bac à sable avant ouverture|25](assets/wireframes/p19-canaux-bac-a-sable.png)
+
+![Planche A.27 — Géolocalisation côté client : suivi de la commande et dossier de preuve|24](assets/wireframes/p20-geolocalisation-suivi-preuve.png)
+
+![Planche A.28 — Géolocalisation côté chauffeur : détail de la course et positions transmises|24](assets/wireframes/p21-geolocalisation-chauffeur.png)
+
+![Planche A.29 — Parité · USSD : menu principal, cotation et paiement dans la session|24](assets/wireframes/p22-parite-ussd.png)
+
+![Planche A.30 — Parité · SMS : commande, paiement et bon en code de retrait|24](assets/wireframes/p23-parite-sms.png)
+
+![Planche A.31 — Parité · Telegram : commande par bot, cotation et bon|24](assets/wireframes/p24-parite-telegram.png)
+
+![Planche A.32 — Parité · E-mail : cotation et lien de paiement signé|25](assets/wireframes/p25-parite-email.png)
 
 :::portrait
 

@@ -903,19 +903,19 @@ def ecran_bko05() -> Toile:
     b.t(252, 70, "2 dossiers en attente de rattachement — aucun n'est affecté d'office", 10,
         couleur=ACCENT)
 
-    entetes = ["Dossier", "Référence reçue", "Client", "Montant", "Reçu le", "Statut"]
-    largeurs = [150, 200, 220, 150, 140, 132]
+    entetes = ["Dossier", "Client", "Montant", "Statut"]
+    largeurs = [150, 220, 130, 120]
     x = 252
     b.r(252, 100, 620, 30, remplissage=REMPLI)
     for entete, larg in zip(entetes, largeurs):
         b.t(x + 12, 110, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
         x += larg
     y = 130
-    for ligne in (("RAP-2026-0007", "VIR-88213", "Kivu Trans SARL", "3 145,00 $", "07/11 09:40", "à rattacher"),
-                  ("RAP-2026-0006", "MM-55210", "Ets Lumière", "980,00 $", "06/11 16:12", "à rattacher")):
+    for ligne in (("RAP-2026-0007", "Kivu Trans SARL", "3 145,00 $", "à rattacher"),
+                  ("RAP-2026-0006", "Ets Lumière", "980,00 $", "à rattacher")):
         x = 252
         for i, (val, larg) in enumerate(zip(ligne, largeurs)):
-            b.t(x + 12, y, val, 10, semi=(i == 0), couleur=ACCENT if i == 5 else TEXTE)
+            b.t(x + 12, y, val, 10, semi=(i == 0), couleur=ACCENT if i == 3 else TEXTE)
             x += larg
         y += 34
         b.ligne(252, y - 12, 872, y - 12, TRAIT)
@@ -925,28 +925,32 @@ def ecran_bko05() -> Toile:
          10, couleur=TEXTE_FAIBLE)
 
     # panneau de rattachement
-    b.r(892, 100, 356, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
-    b.t(916, 122, "Rattacher le dossier RAP-2026-0007", 11, semi=True)
-    b.t(916, 144, "Kivu Trans SARL — 3 145,00 $", 10, couleur=TEXTE_FAIBLE)
+    b.r(892, 100, 356, 530, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(916, 122, "Rattacher le dossier", 11, semi=True)
+    b.t(916, 142, "RAP-2026-0007 · Kivu Trans SARL", 10, couleur=TEXTE_FAIBLE)
+    b.t(916, 158, "3 145,00 $ · référence VIR-88213 · reçu le 07/11 à 09:40", 9,
+        couleur=TEXTE_FAIBLE)
 
     b.t(916, 180, "Cotation du même client", 9, couleur=TEXTE_FAIBLE)
     b.r(916, 196, 308, 42, contour=TRAIT, ep=1, arrondi=6)
     b.t(930, 217, "Rechercher par numéro ou montant", 10, couleur=TEXTE_FAIBLE, ancre="lm")
 
-    for code, montant in (("COT-2026-000123", "3 145,00 $"), ("COT-2026-000119", "3 145,00 $")):
-        b.r(916, 252, 308, 48, contour=TRAIT, ep=1, arrondi=6)
-        b.t(930, 268, code, 10, semi=True)
-        b.t(930, 286, montant, 9, couleur=TEXTE_FAIBLE)
-        b.r(1186, 266, 24, 24, contour=TRAIT_FORT, ep=1, arrondi=12)
+    for i, (code, montant) in enumerate((("COT-2026-000123", "3 145,00 $"),
+                                        ("COT-2026-000119", "3 145,00 $"))):
+        yy = 252 + i * 56
+        b.r(916, yy, 308, 48, contour=TRAIT, ep=1, arrondi=6)
+        b.t(930, yy + 16, code, 10, semi=True)
+        b.t(930, yy + 34, montant, 9, couleur=TEXTE_FAIBLE)
+        b.r(1186, yy + 14, 24, 24, contour=TRAIT_FORT, ep=1, arrondi=12)
 
-    b.t(916, 324, "Motif du rattachement (obligatoire)", 9, couleur=TEXTE_FAIBLE)
-    b.r(916, 340, 308, 90, contour=TRAIT, ep=1, arrondi=6)
+    b.t(916, 372, "Motif du rattachement (obligatoire)", 9, couleur=TEXTE_FAIBLE)
+    b.r(916, 388, 308, 90, contour=TRAIT, ep=1, arrondi=6)
     for i in range(3):
-        b.r(930, 356 + i * 18, 260 - i * 30, 7, remplissage=REMPLI_FORT, arrondi=3)
+        b.r(930, 404 + i * 18, 260 - i * 30, 7, remplissage=REMPLI_FORT, arrondi=3)
 
-    alerte(b, 916, 448, 308, "Aucune affectation automatique : le rattachement est tracé et relu.", 62)
+    alerte(b, 916, 486, 308, "Aucune affectation automatique : le rattachement est tracé et relu.", 62)
 
-    bouton(b, 916, 524, 308, 46, "Rattacher et tracer", principal=True)
+    bouton(b, 916, 556, 308, 46, "Rattacher et tracer", principal=True)
 
     b.t(252, 726, "BKO-05 · Paiements sans cotation — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
     return b
@@ -983,19 +987,19 @@ def ecran_bko07() -> Toile:
     # décision
     b.r(992, 100, 256, 424, contour=TRAIT_FORT, ep=1.5, arrondi=8)
     b.t(1012, 118, "Décision", 11, semi=True)
-    y = 144
-    for lib in ("Faveur client", "Faveur transporteur", "Partage"):
+    y = 140
+    for lib in ("Faveur client", "Faveur transporteur", "Partage", "Complément d'information"):
         b.r(1012, y, 20, 20, contour=TRAIT_FORT, ep=1, arrondi=10)
         b.t(1042, y + 10, lib, 10, ancre="lm")
-        y += 32
-    b.t(1012, y + 2, "Montant retenu", 9, couleur=TEXTE_FAIBLE)
-    b.r(1012, y + 18, 216, 36, contour=TRAIT, ep=1, arrondi=6)
-    b.t(1026, y + 36, "37,20 $", 10, ancre="lm")
-    b.t(1012, y + 66, "Montant libéré", 9, couleur=TEXTE_FAIBLE)
-    b.r(1012, y + 82, 216, 36, contour=TRAIT, ep=1, arrondi=6)
-    b.t(1026, y + 100, "602,80 $", 10, ancre="lm")
-    b.t(1012, y + 128, "Motif (obligatoire)", 9, couleur=TEXTE_FAIBLE)
-    b.r(1012, y + 144, 216, 52, contour=TRAIT, ep=1, arrondi=6)
+        y += 26
+    b.t(1012, y + 6, "Montant retenu", 9, couleur=TEXTE_FAIBLE)
+    b.r(1012, y + 22, 216, 34, contour=TRAIT, ep=1, arrondi=6)
+    b.t(1026, y + 39, "37,20 $", 10, ancre="lm")
+    b.t(1012, y + 64, "Montant libéré", 9, couleur=TEXTE_FAIBLE)
+    b.r(1012, y + 80, 216, 34, contour=TRAIT, ep=1, arrondi=6)
+    b.t(1026, y + 97, "0,00 $", 10, ancre="lm")
+    b.t(1012, y + 122, "Motif (obligatoire)", 9, couleur=TEXTE_FAIBLE)
+    b.r(1012, y + 138, 216, 46, contour=TRAIT, ep=1, arrondi=6)
     bouton(b, 1012, 478, 216, 40, "Enregistrer la décision", principal=True)
 
     # chronologie
@@ -1019,6 +1023,418 @@ def ecran_bko07() -> Toile:
          9, couleur=TEXTE_FAIBLE)
 
     b.t(252, 726, "BKO-07 · Instruction d'un litige — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko02() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=1, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Catalogue et prix", 20, gras=True)
+    b.t(252, 70, "Version en vigueur : P-2026-11 · publiée le 03/11/2026 par A. Kanku", 10,
+        couleur=TEXTE_FAIBLE)
+
+    entetes = ["Code", "Désignation", "Conditionnement", "Prix en vigueur", "État"]
+    largeurs = [90, 240, 150, 120, 100]
+    x = 252
+    b.r(252, 100, 700, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 110, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 132
+    for ligne in (("CIM-50", "Ciment CEM II 42,5", "sac 50 kg", "12,60 $", "publié"),
+                  ("CIM-32", "Ciment CEM IV 32,5", "sac 50 kg", "11,20 $", "publié"),
+                  ("CIM-VR", "Ciment routier", "sac 50 kg", "13,05 $", "retiré"),
+                  ("CIM-50B", "Ciment en big bag", "big bag 1 t", "—", "brouillon")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            faible = (i == 4 and val != "publié")
+            b.t(x + 12, y, val, 10, semi=(i == 0), couleur=TEXTE_FAIBLE if faible else TEXTE)
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 952, y - 12, TRAIT)
+
+    b.tl(252, 300, 660,
+         "Un produit retiré disparaît des nouvelles cotations mais reste sur les bons déjà émis : "
+         "aucune commande payée n'est annulée par un changement de catalogue.", 10,
+         couleur=TEXTE_FAIBLE)
+
+    b.r(972, 100, 272, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(992, 120, "Publier une version de prix", 11, semi=True)
+    champ(b, 992, 146, 232, "Produit", "CIM-50 — Ciment CEM II 42,5", 34)
+    champ(b, 992, 206, 232, "Profil", "particulier", 34)
+    champ(b, 992, 266, 232, "Zone", "Gombe", 34)
+    champ(b, 992, 326, 232, "Montant unitaire", "12,60 $", 34)
+    champ(b, 992, 386, 232, "Date d'effet", "15/11/2026", 34)
+    alerte(b, 992, 446, 232, "La publication crée une version ; l'ancienne reste consultable.", 62)
+    bouton(b, 992, 520, 232, 42, "Publier la version", principal=True)
+
+    b.t(252, 726, "BKO-02 · Catalogue et prix — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko03() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=2, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Zones, axes et barème", 20, gras=True)
+    b.t(252, 70, "Barème en vigueur : B-2026-11 · 4 axes · 2 engins", 10, couleur=TEXTE_FAIBLE)
+
+    b.t(252, 100, "Zones de livraison", 11, semi=True)
+    entetes = ["Zone", "Axe", "Distance", "Coefficient"]
+    largeurs = [130, 130, 80, 100]
+    x = 252
+    b.r(252, 122, 440, 28, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 10, 131, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 154
+    for ligne in (("Gombe", "Kimpese → Gombe", "38 km", "10 %"),
+                  ("Matete", "Kimpese → Matete", "44 km", "12 %"),
+                  ("Nzadi", "Kimpese → Nzadi", "61 km", "15 %")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 10, y, val, 10, semi=(i == 0))
+            x += larg
+        y += 28
+        b.ligne(252, y - 10, 692, y - 10, TRAIT)
+
+    b.t(716, 100, "Lignes du barème", 11, semi=True)
+    entetes = ["Axe", "Engin", "Coût fixe", "Coût t·km"]
+    largeurs = [150, 150, 120, 108]
+    x = 716
+    b.r(716, 122, 528, 28, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 10, 131, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 154
+    for ligne in (("Kimpese → Gombe", "Camion 30 t", "100,00 $", "0,25 $"),
+                  ("Kimpese → Gombe", "Camion 15 t", "85,00 $", "0,31 $"),
+                  ("Kimpese → Matete", "Camion 30 t", "110,00 $", "0,27 $")):
+        x = 716
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 10, y, val, 10, semi=(i == 0))
+            x += larg
+        y += 28
+        b.ligne(716, y - 10, 1244, y - 10, TRAIT)
+
+    b.r(252, 300, 992, 256, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(272, 318, "Simulation d'impact — obligatoire avant publication", 11, semi=True)
+    b.t(272, 340, "État : non lancée. La publication reste bloquée tant que la simulation n'est pas faite.",
+        10, couleur=ACCENT)
+
+    entetes = ["Exemple de dossier", "Coût actuel", "Coût simulé", "Écart"]
+    largeurs = [380, 180, 180, 180]
+    x = 272
+    b.r(272, 368, 920, 28, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 10, 377, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 400
+    for ligne in (("Kimpese → Gombe · 200 sacs · camion 30 t", "1 040,00 $", "1 090,00 $", "+ 4,8 %"),
+                  ("Kimpese → Nzadi · 100 sacs · camion 15 t", "612,00 $", "640,00 $", "+ 4,6 %")):
+        x = 272
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 10, y, val, 10, semi=(i == 0), couleur=ACCENT if i == 3 else TEXTE)
+            x += larg
+        y += 30
+        b.ligne(272, y - 12, 1192, y - 12, TRAIT)
+
+    bouton(b, 272, 470, 260, 44, "Lancer la simulation", principal=True)
+    bouton(b, 552, 470, 280, 44, "Publier le barème")
+    b.t(852, 492, "Publication impossible avant simulation", 9, couleur=ACCENT, ancre="lm")
+
+    b.tl(252, 578, 992,
+         "Une ligne de barème absente bloque la cotation de l'option B : mieux vaut une erreur "
+         "explicite qu'un prix deviné.", 10, couleur=TEXTE_FAIBLE)
+
+    b.t(252, 726, "BKO-03 · Zones, axes et barème — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko04() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=3, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Transporteurs", 20, gras=True)
+    b.t(252, 70, "3 dossiers · 1 candidature en attente d'instruction", 10, couleur=TEXTE_FAIBLE)
+
+    entetes = ["Raison sociale", "Homologation", "Validité", "Pièces", "Score"]
+    largeurs = [200, 130, 120, 110, 60]
+    x = 252
+    b.r(252, 100, 620, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 110, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 132
+    for ligne in (("Kivu Logistique", "homologué", "03/2027", "2 / 2", "92"),
+                  ("Trans Matadi", "candidat", "—", "2 / 2", "—"),
+                  ("Ets Ngoma", "révoqué", "01/2026", "1 / 2", "41")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            faible = (val in ("candidat", "révoqué") and i == 1)
+            b.t(x + 12, y, val, 10, semi=(i == 0),
+                couleur=ACCENT if faible else (TEXTE_FAIBLE if val in ("—", "1 / 2") else TEXTE))
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 872, y - 12, TRAIT)
+
+    b.tl(252, 250, 600,
+         "Une pièce expirée bloque l'affectation : le transporteur reste visible, mais aucune course "
+         "ne lui est proposée.", 10, couleur=TEXTE_FAIBLE)
+
+    b.r(892, 100, 352, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(912, 120, "Dossier — Kivu Logistique", 11, semi=True)
+    b.t(912, 140, "RCCM 1234 · 4 véhicules · 6 chauffeurs", 9, couleur=TEXTE_FAIBLE)
+
+    b.t(912, 168, "Pièces obligatoires", 9, couleur=TEXTE_FAIBLE)
+    y = 186
+    for lib, val, ok in (("Assurance", "valide jusqu'au 12/2026", True),
+                         ("Visite technique", "valide jusqu'au 03/2027", True)):
+        b.r(912, y, 312, 44, contour=TRAIT, ep=1, arrondi=6)
+        b.t(926, y + 10, lib, 10, semi=True)
+        b.t(926, y + 26, val, 9, couleur=TEXTE_FAIBLE)
+        b.t(1210, y + 22, "valide" if ok else "expirée", 9, ancre="ra",
+            couleur=TEXTE_FAIBLE if ok else ACCENT)
+        y += 52
+
+    b.t(912, 300, "Décision", 9, couleur=TEXTE_FAIBLE)
+    for i, lib in enumerate(("Homologuer", "Révoquer")):
+        yy = 318 + i * 28
+        b.r(912, yy, 18, 18, contour=TRAIT_FORT, ep=1, arrondi=9)
+        b.t(940, yy + 9, lib, 10, ancre="lm")
+
+    b.t(912, 382, "Motif (obligatoire si révocation)", 9, couleur=TEXTE_FAIBLE)
+    b.r(912, 398, 312, 56, contour=TRAIT, ep=1, arrondi=6)
+    alerte(b, 912, 462, 312, "La révocation est immédiate : aucune nouvelle course proposée.", 56)
+    bouton(b, 912, 528, 312, 40, "Enregistrer la décision", principal=True)
+
+    b.t(252, 726, "BKO-04 · Transporteurs — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko06() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=5, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Provisions et règlements", 20, gras=True)
+    b.t(252, 70, "Aucun règlement sans fait générateur : la preuve de livraison commande le paiement.",
+        10, couleur=TEXTE_FAIBLE)
+
+    entetes = ["Course", "Transporteur", "Provision", "État", "Fait générateur"]
+    largeurs = [130, 190, 120, 120, 140]
+    x = 252
+    b.r(252, 100, 700, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 110, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 132
+    for ligne in (("CRS-2026-000412", "Kivu Logistique", "640,00 $", "à régler", "livraison constatée"),
+                  ("CRS-2026-000411", "Trans Matadi", "510,00 $", "gelé", "litige ouvert"),
+                  ("CRS-2026-000409", "Kivu Logistique", "720,00 $", "réglé", "livraison + scellé"),
+                  ("CRS-2026-000408", "Ets Ngoma", "480,00 $", "bloqué", "preuve manquante")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 12, y, val, 10, semi=(i == 0),
+                couleur=ACCENT if val in ("gelé", "bloqué") else TEXTE)
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 952, y - 12, TRAIT)
+
+    b.tl(252, 280, 660,
+         "Le règlement se déclenche sur preuve : livraison constatée et scellé conforme. Un litige "
+         "ouvert gèle la provision au lieu de la régler.", 10, couleur=TEXTE_FAIBLE)
+
+    b.r(972, 100, 272, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(992, 120, "Instruire le règlement", 11, semi=True)
+    b.t(992, 140, "CRS-2026-000412 · 640,00 $", 10, couleur=TEXTE_FAIBLE)
+
+    b.t(992, 168, "Faits générateurs vérifiés", 9, couleur=TEXTE_FAIBLE)
+    y = 188
+    for lib, val in (("Livraison", "constatée le 07/11 14:58"),
+                     ("Scellé", "conforme · n° SC-2291"),
+                     ("Écart de sacs", "aucun (tolérance 1 %)")):
+        b.t(992, y, lib, 9, couleur=TEXTE_FAIBLE)
+        b.t(992, y + 14, val, 10, semi=True)
+        y += 42
+
+    champ(b, 992, 320, 232, "Retenue éventuelle", "0,00 $", 34)
+    champ(b, 992, 380, 232, "Motif", "Rien à signaler", 34)
+    alerte(b, 992, 444, 232, "Un règlement sans preuve n'est pas proposé : le dossier reste bloqué.", 62)
+    bouton(b, 992, 520, 232, 42, "Régler sur preuve", principal=True)
+
+    b.t(252, 726, "BKO-06 · Provisions et règlements du transport — IF-06 Back-office PPC", 10,
+        couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko08() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=7, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Comptes clients", 20, gras=True)
+    b.t(252, 70, "Le plafond découle du palier de vérification : il ne se saisit jamais à la main.",
+        10, couleur=TEXTE_FAIBLE)
+
+    b.r(252, 100, 620, 40, contour=TRAIT, ep=1, arrondi=6)
+    b.t(268, 120, "Rechercher un client (téléphone, nom, numéro de bon)", 10,
+        couleur=TEXTE_FAIBLE, ancre="lm")
+
+    entetes = ["Client", "Profil", "Palier", "Plafond", "Vérification"]
+    largeurs = [200, 110, 90, 110, 110]
+    x = 252
+    b.r(252, 156, 620, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 166, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 188
+    for ligne in (("Kivu Trans SARL", "entreprise", "2", "2 500 $", "validée"),
+                  ("Ets Lumière", "entreprise", "1", "1 000 $", "en attente"),
+                  ("Chantier Nord", "particulier", "0", "250 $", "validée")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 12, y, val, 10, semi=(i == 0),
+                couleur=ACCENT if val == "en attente" else TEXTE)
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 872, y - 12, TRAIT)
+
+    b.tl(252, 320, 600,
+         "Une demande de montée de palier s'appuie sur une pièce vérifiée, jamais sur une promesse "
+         "commerciale. Le refus est motivé et notifié au client.", 10, couleur=TEXTE_FAIBLE)
+
+    b.r(892, 100, 352, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(912, 120, "Fiche — Ets Lumière", 11, semi=True)
+    b.t(912, 140, "Profil entreprise · vérification en attente", 9, couleur=ACCENT)
+
+    y = 172
+    for lib, val in (("Palier actuel", "1 — plafond 1 000 $"),
+                     ("Palier demandé", "2 — plafond 2 500 $"),
+                     ("Pièce déposée", "RCCM + identité du gérant"),
+                     ("Dernière commande", "BON-2026-000455 · 980,00 $")):
+        b.t(912, y, lib, 9, couleur=TEXTE_FAIBLE)
+        b.t(912, y + 15, val, 10, semi=True)
+        y += 40
+
+    b.t(912, 340, "Décision sur la vérification", 9, couleur=TEXTE_FAIBLE)
+    for i, lib in enumerate(("Valider la montée de palier", "Rejeter (motif obligatoire)")):
+        yy = 358 + i * 28
+        b.r(912, yy, 18, 18, contour=TRAIT_FORT, ep=1, arrondi=9)
+        b.t(940, yy + 9, lib, 10, ancre="lm")
+
+    alerte(b, 912, 430, 312, "Le plafond change au moment de la validation, pas avant.", 52)
+    bouton(b, 912, 500, 312, 42, "Enregistrer la décision", principal=True)
+
+    b.t(252, 726, "BKO-08 · Comptes clients — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko09() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=8, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Journal d'audit", 20, gras=True)
+    b.t(252, 70, "Écriture en ajout seul · chaîne SHA-256 · conservation dix ans", 10,
+        couleur=TEXTE_FAIBLE)
+
+    champ(b, 252, 96, 240, "Agent", "tous", 34)
+    champ(b, 512, 96, 240, "Action", "litige.tranche", 34)
+    champ(b, 772, 96, 240, "Dossier", "LIT-2026-000012", 34)
+    bouton(b, 1032, 109, 212, 34, "Filtrer")
+
+    entetes = ["Horodatage", "Agent", "Action", "Objet", "Empreinte"]
+    largeurs = [150, 160, 200, 240, 242]
+    x = 252
+    b.r(252, 170, 992, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 180, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 202
+    for ligne in (("08/12 10:14:03", "A. Kanku", "litige.tranche", "LIT-2026-000012", "9f2c…41ab"),
+                  ("08/12 10:13:47", "A. Kanku", "litige.instruit", "LIT-2026-000012", "7a01…8c3d"),
+                  ("08/12 09:52:10", "M. Ilunga", "paiement.rapproche", "PAY-2026-000318", "1b7e…d204"),
+                  ("08/12 09:41:55", "Système", "bon.emis", "BON-2026-000456", "c4d9…0af7")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 12, y, val, 10, semi=(i == 2),
+                couleur=TEXTE_FAIBLE if i in (0, 4) else TEXTE)
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 1244, y - 12, TRAIT)
+
+    b.r(252, 350, 992, 168, remplissage=BANDE, arrondi=8)
+    b.t(272, 368, "Entrée sélectionnée — litige.tranche", 10, semi=True)
+    b.tl(272, 390, 940,
+         "Sens : faveur client · montant retenu 37,20 $ · montant libéré 0,00 $ · motif : « 3 sacs "
+         "manquants constatés sur la photo de livraison ». Empreinte de l'entrée précédente conservée.",
+         10, couleur=TEXTE_FAIBLE)
+    b.t(272, 452, "La chaîne se vérifie : chaque entrée porte l'empreinte de la précédente.", 9,
+        couleur=ACCENT)
+
+    bouton(b, 252, 546, 260, 44, "Vérifier la chaîne")
+
+    b.t(252, 726, "BKO-09 · Journal d'audit — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
+    return b
+
+
+def ecran_bko10() -> Toile:
+    b = Toile(1280, 760, ft=1.2)
+    rail_lateral(b, NAV_BKO, actif=9, titre="APIX PPC", sous_titre="Administration PPC")
+
+    b.t(252, 40, "Utilisateurs PPC", 20, gras=True)
+    b.t(252, 70, "Accès par annuaire d'entreprise : aucun mot de passe local", 10,
+        couleur=TEXTE_FAIBLE)
+
+    entetes = ["Nom", "Annuaire", "Rôles", "Dernier accès", "État"]
+    largeurs = [170, 150, 120, 100, 80]
+    x = 252
+    b.r(252, 100, 620, 30, remplissage=REMPLI)
+    for entete, larg in zip(entetes, largeurs):
+        b.t(x + 12, 110, entete, 9, semi=True, couleur=TEXTE_FAIBLE)
+        x += larg
+    y = 132
+    for ligne in (("A. Kanku", "OIDC · PPC", "Administrateur", "08/12 09:12", "actif"),
+                  ("M. Ilunga", "OIDC · PPC", "Contrôleur financier", "08/12 08:40", "actif"),
+                  ("J. Mbala", "OIDC · PPC", "Agent d'expédition", "07/12 17:22", "actif"),
+                  ("S. Nzuzi", "OIDC · PPC", "—", "—", "suspendu")):
+        x = 252
+        for i, (val, larg) in enumerate(zip(ligne, largeurs)):
+            b.t(x + 12, y, val, 10, semi=(i == 0),
+                couleur=ACCENT if val == "suspendu" else (TEXTE_FAIBLE if val == "—" else TEXTE))
+            x += larg
+        y += 32
+        b.ligne(252, y - 12, 872, y - 12, TRAIT)
+
+    b.tl(252, 290, 600,
+         "Un rôle se retire, il ne se modifie pas : les permissions découlent du rôle et sont "
+         "vérifiées à chaque appel d'API.", 10, couleur=TEXTE_FAIBLE)
+
+    b.r(892, 100, 352, 480, contour=TRAIT_FORT, ep=1.5, arrondi=8)
+    b.t(912, 120, "Rôle — Administrateur", 11, semi=True)
+    b.t(912, 140, "A. Kanku · annuaire PPC", 9, couleur=TEXTE_FAIBLE)
+
+    y = 172
+    for lib, ok in (("Instruire une vérification d'identité", True),
+                    ("Publier un prix et un barème", True),
+                    ("Homologuer un transporteur", True),
+                    ("Trancher un litige", True),
+                    ("Encaisser ou rembourser", False)):
+        b.r(912, y, 16, 16, contour=TRAIT_FORT, ep=1, arrondi=4)
+        if ok:
+            b.r(915, y + 3, 10, 10, remplissage=TEXTE, arrondi=2)
+        b.t(938, y + 8, lib, 10, ancre="lm", couleur=TEXTE if ok else TEXTE_FAIBLE)
+        y += 30
+
+    alerte(b, 912, 336, 312,
+           "Un administrateur ne peut ni encaisser ni rembourser : ces décisions restent au "
+           "contrôleur financier.", 74)
+
+    bouton(b, 912, 430, 312, 40, "Retirer le rôle")
+    b.tl(912, 486, 312,
+         "Annuaire d'entreprise : métadonnées et règles de rôle à obtenir (Q-55).",
+         9, couleur=TEXTE_FAIBLE)
+
+    b.t(252, 726, "BKO-10 · Utilisateurs PPC — IF-06 Back-office PPC", 10, couleur=TEXTE_FAIBLE)
     return b
 
 
@@ -2164,6 +2580,14 @@ PLANCHES = [
     ("p17-flux-automatisation", "Flux 2 · Automatisation des messages sortants", ["flux_automatisation"]),
     ("p18-canaux-modeles", "IF-09 · Console des canaux — modèles de messages", ["cnl02"]),
     ("p19-canaux-bac-a-sable", "IF-09 · Console des canaux — bac à sable", ["cnl05"]),
+    ("p26-backoffice-catalogue", "IF-06 · Back-office PPC — catalogue et prix", ["bko02"]),
+    ("p27-backoffice-bareme", "IF-06 · Back-office PPC — zones, axes et barème", ["bko03"]),
+    ("p28-backoffice-transporteurs", "IF-06 · Back-office PPC — transporteurs", ["bko04"]),
+    ("p29-backoffice-provisions", "IF-06 · Back-office PPC — provisions et règlements",
+     ["bko06"]),
+    ("p30-backoffice-comptes", "IF-06 · Back-office PPC — comptes clients", ["bko08"]),
+    ("p31-backoffice-audit", "IF-06 · Back-office PPC — journal d'audit", ["bko09"]),
+    ("p32-backoffice-utilisateurs", "IF-06 · Back-office PPC — utilisateurs PPC", ["bko10"]),
     ("p20-geolocalisation-suivi-preuve",
      "Géolocalisation côté client — suivi de la commande et dossier de preuve", ["cli12", "cli14"]),
     ("p21-geolocalisation-chauffeur",

@@ -141,7 +141,7 @@
     <header class="entete">
       <h1>APIX · Planche de revue des wireframes</h1>
       <p>
-        25 planches existantes, à valider ou à corriger avant toute implémentation d'interface.
+        32 planches, à valider ou à corriger avant toute implémentation d'interface.
         Chaque planche porte le code de l'écran dessiné et, en dessous, ce que l'API fournit déjà.
       </p>
       <div class="legende">
@@ -159,10 +159,11 @@
         points listés en fin de page.
       </div>
 
-      <h2>IF-06 · Back-office PPC — 3 écrans dessinés sur 10</h2>
+      <h2>IF-06 · Back-office PPC — 10 écrans dessinés sur 10</h2>
       <p class="intro">
         C'est la première interface utile au pilote : elle permet à PPC de tenir une exception sans
-        toucher à la base. Trois écrans sont dessinés ; sept manquent.
+        toucher à la base. Les sept écrans manquants ont été dessinés et les deux défauts relevés
+        ont été corrigés.
       </p>
 
       <div class="grille">
@@ -189,10 +190,10 @@
             <span class="titre">BKO-05 · Paiements reçus sans cotation</span>
             <span class="pastille ok">Dessin exploitable</span>
             <span class="ecrans">écrans : bko05</span>
-            <p class="note alerte">
-              Défaut à corriger : le titre du panneau « Rattacher le dossier » chevauche l'en-tête du
-              tableau (« Reçu le », « Statut »). Le panneau doit être décalé sous les colonnes ou le
-              tableau réduit d'une colonne.
+            <p class="note">
+              <strong>Corrigé :</strong> le panneau de rattachement ne chevauche plus le tableau ;
+              les deux cotations proposées sont distinctes ; la référence bancaire reçue figure dans
+              le panneau.
             </p>
           </div>
         </div>
@@ -204,27 +205,112 @@
             <span class="titre">BKO-07 · Instruction d'un litige</span>
             <span class="pastille partiel">Dessin partiel</span>
             <span class="ecrans">écrans : bko07</span>
-            <p class="note alerte">
-              Deux corrections : (1) il manque la quatrième décision prévue par l'API —
-              « complément d'information » — à côté de faveur client, faveur transporteur et partage ;
-              (2) l'exemple affiche 37,20 $ gelés et 602,80 $ libérés, ce qui contredit la règle
-              « retenu + libéré ≤ montant gelé ». Choisir un exemple cohérent.
+            <p class="note">
+              <strong>Corrigé :</strong> la quatrième décision « complément d'information » apparaît
+              comme l'API le permet, et l'exemple est cohérent — 37,20 $ gelés, 37,20 $ retenus,
+              0,00 $ libérés.
             </p>
           </div>
         </div>
-      </div>
 
-      <div class="manquantes">
-        <h3>À dessiner avant implémentation (7 écrans)</h3>
-        <ul>
-          <li><strong>BKO-02</strong> — Catalogue et prix : publication versionnée, retrait sans effet sur les commandes payées.</li>
-          <li><strong>BKO-03</strong> — Zones, axes et barème : simulation d'impact obligatoire avant publication.</li>
-          <li><strong>BKO-04</strong> — Transporteurs : pièces, échéances, homologation et révocation motivées.</li>
-          <li><strong>BKO-06</strong> — Provisions et règlements du transport : aucun règlement sans fait générateur.</li>
-          <li><strong>BKO-08</strong> — Comptes clients : profils, paliers, plafonds, cas sensibles.</li>
-          <li><strong>BKO-09</strong> — Journal d'audit : recherche par action, dossier ou agent.</li>
-          <li><strong>BKO-10</strong> — Utilisateurs PPC : accès internes, annuaire d'entreprise.</li>
-        </ul>
+        <div class="planche">
+          <img src="p26-backoffice-catalogue.png" alt="BKO-02 — catalogue et prix" loading="lazy" />
+          <div class="pied">
+            <span class="code">p26</span>
+            <span class="titre">BKO-02 · Catalogue et prix</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko02</span>
+            <p class="note">
+              Publication versionnée à droite, produits à gauche. Le retrait d'un produit ne touche
+              pas les bons déjà émis. L'API couvre déjà prix par profil et zone, versions et dates
+              d'effet.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p27-backoffice-bareme.png" alt="BKO-03 — zones, axes et barème" loading="lazy" />
+          <div class="pied">
+            <span class="code">p27</span>
+            <span class="titre">BKO-03 · Zones, axes et barème</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko03</span>
+            <p class="note">
+              La publication reste bloquée tant que la simulation d'impact n'est pas lancée : c'est
+              la règle RG-TAR-02 rendue visible à l'écran.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p28-backoffice-transporteurs.png" alt="BKO-04 — transporteurs" loading="lazy" />
+          <div class="pied">
+            <span class="code">p28</span>
+            <span class="titre">BKO-04 · Transporteurs</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko04</span>
+            <p class="note">
+              Pièces et échéances visibles avant décision ; homologation et révocation motivées.
+              L'API refuse déjà une homologation si une pièce obligatoire manque ou est expirée.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p29-backoffice-provisions.png" alt="BKO-06 — provisions et règlements" loading="lazy" />
+          <div class="pied">
+            <span class="code">p29</span>
+            <span class="titre">BKO-06 · Provisions et règlements du transport</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko06</span>
+            <p class="note">
+              Aucun règlement proposé sans fait générateur : livraison constatée et scellé conforme.
+              Un litige ouvert gèle la provision au lieu de la régler.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p30-backoffice-comptes.png" alt="BKO-08 — comptes clients" loading="lazy" />
+          <div class="pied">
+            <span class="code">p30</span>
+            <span class="titre">BKO-08 · Comptes clients</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko08</span>
+            <p class="note">
+              Le plafond découle du palier : il n'est jamais saisi. La montée de palier s'appuie sur
+              une pièce vérifiée, et le refus est motivé.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p31-backoffice-audit.png" alt="BKO-09 — journal d'audit" loading="lazy" />
+          <div class="pied">
+            <span class="code">p31</span>
+            <span class="titre">BKO-09 · Journal d'audit</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko09</span>
+            <p class="note">
+              Recherche par agent, action et dossier ; chaque entrée porte l'empreinte de la
+              précédente, ce qui rend la chaîne vérifiable à l'écran.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p32-backoffice-utilisateurs.png" alt="BKO-10 — utilisateurs PPC" loading="lazy" />
+          <div class="pied">
+            <span class="code">p32</span>
+            <span class="titre">BKO-10 · Utilisateurs PPC</span>
+            <span class="pastille partiel">Nouveau — à valider</span>
+            <span class="ecrans">écrans : bko10</span>
+            <p class="note">
+              Les permissions découlent du rôle et sont rappelées à droite ; un administrateur ne
+              peut ni encaisser ni rembourser. Annuaire d'entreprise à raccorder (Q-55).
+            </p>
+          </div>
+        </div>
       </div>
 
       <h2>IF-05 · Console de chargement — 1 écran dessiné sur 5</h2>
@@ -507,7 +593,7 @@
           <tr><td>IF-03 — Application chauffeur</td><td>8</td><td>5</td><td>3</td></tr>
           <tr><td>IF-04 — Portail transporteur</td><td>5</td><td>1</td><td>4</td></tr>
           <tr><td>IF-05 — Console de chargement</td><td>5</td><td>1</td><td>4</td></tr>
-          <tr><td>IF-06 — Back-office PPC</td><td>10</td><td>3</td><td>7</td></tr>
+          <tr><td>IF-06 — Back-office PPC</td><td>10</td><td>10</td><td>0</td></tr>
           <tr><td>IF-07 — Console dépôt</td><td>3</td><td>1</td><td>2</td></tr>
           <tr><td>IF-08 — Console d'exploitation APIX</td><td>3</td><td>0</td><td>3</td></tr>
           <tr><td>IF-09 — Console des canaux</td><td>5</td><td>5</td><td>0</td></tr>
@@ -517,13 +603,19 @@
       </table>
 
       <div class="encart">
-        <h3>Ce qu'il faut valider avant de coder</h3>
+        <h3>Validé le 08/12/2026</h3>
+        <ul>
+          <li>Navigation latérale à dix entrées conservée pour le back-office.</li>
+          <li>BKO-07 affiche le dossier de preuve avant toute décision.</li>
+          <li>La décision « complément d'information » est acceptée à l'écran.</li>
+          <li>Les sept écrans manquants sont dessinés : ils restent à valider visuellement.</li>
+        </ul>
+        <h3>Ce qu'il reste à trancher</h3>
         <ol>
-          <li>Le back-office garde-t-il la navigation latérale à dix entrées, ou passe-t-il à une navigation réduite aux écrans réellement livrés ?</li>
-          <li>BKO-07 doit-il afficher les <strong>photos de preuve</strong> (et pas seulement leurs empreintes) avant toute décision ?</li>
-          <li>La quatrième décision « complément d'information » est-elle acceptée à l'écran, comme le fait déjà l'API ?</li>
-          <li>Faut-il dessiner les sept écrans manquants du back-office avant d'implémenter, ou implémenter d'abord les trois dessinés ?</li>
-          <li>IF-05 : dessine-t-on d'abord le cas nominal (bon accepté, photo, ticket, scellé) ?</li>
+          <li>Les sept nouvelles planches (p26 à p32) sont-elles acceptées telles quelles ?</li>
+          <li>Sur BKO-02, faut-il afficher l'historique des versions de prix sous le tableau ?</li>
+          <li>Sur BKO-06, la retenue doit-elle être proposée en pourcentage ou en montant fixe ?</li>
+          <li>IF-05 : je dessine le cas nominal (bon accepté, sacs, poids, scellé, photo, ticket) avant de coder ?</li>
         </ol>
       </div>
     </main>
