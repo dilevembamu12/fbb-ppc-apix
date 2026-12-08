@@ -84,3 +84,16 @@ node test/status.test.js
 
 - L'extension n'intercepte pas les appels API : elle **signale**, elle ne bloque pas. Pour bloquer réellement, lancer les traitements lourds via un script qui vérifie l'état (voir `outils/`).
 - Les tarifs et créneaux peuvent évoluer : vérifier la page officielle de temps en temps, puis ajuster `peakRanges` et les constantes `PRICES` de `src/extension.js`.
+
+## Bloquer réellement (scripts Python)
+
+Le garde-fou CLI `outils/deepseek_offpeak.py` applique les mêmes règles :
+
+```powershell
+python outils/deepseek_offpeak.py status                         # état détaillé
+python outils/deepseek_offpeak.py check                          # code 0 = creux, 2 = pointe
+python outils/deepseek_offpeak.py run -- python outils/build_docs.py        # refuse en pointe
+python outils/deepseek_offpeak.py run --wait -- python outils/build_docs.py # attend le creux
+```
+
+Tests : `python outils/test_deepseek_offpeak.py`.
