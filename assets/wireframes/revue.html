@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>APIX · Planche de revue des wireframes</title>
+    <style>
+      :root {
+        --encre: #1c1c1e;
+        --gris: #6b6b70;
+        --trait: #e3e3e6;
+        --fond: #f7f7f8;
+        --blanc: #ffffff;
+        --accent: #d4621a;
+        --vert: #1c6b3a;
+        --ambre: #8a5a00;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--fond);
+        color: var(--encre);
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      header.entete {
+        background: var(--encre);
+        color: var(--blanc);
+        padding: 2rem 2rem 1.6rem;
+      }
+      header.entete h1 { margin: 0 0 0.3rem; font-size: 1.5rem; }
+      header.entete p { margin: 0.2rem 0 0; color: #c9c9cf; font-size: 0.92rem; }
+      .legende {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #dcdce2;
+      }
+      .legende span::before {
+        content: "";
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 3px;
+        margin-right: 0.4rem;
+        vertical-align: middle;
+      }
+      .legende .ok::before { background: #2f9e63; }
+      .legende .partiel::before { background: #d4a017; }
+      .legende .manque::before { background: #b3261e; }
+      main { max-width: 1180px; margin: 0 auto; padding: 1.6rem 1.2rem 4rem; }
+      h2 {
+        font-size: 1.05rem;
+        margin: 2.2rem 0 0.2rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid var(--trait);
+      }
+      .intro { color: var(--gris); font-size: 0.9rem; margin: 0.4rem 0 1rem; }
+      .grille { display: grid; grid-template-columns: 1fr; gap: 1.4rem; }
+      .planche {
+        background: var(--blanc);
+        border: 1px solid var(--trait);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .planche img { display: block; width: 100%; height: auto; background: var(--blanc); }
+      .planche .pied {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
+        align-items: baseline;
+        padding: 0.7rem 0.9rem;
+        border-top: 1px solid var(--trait);
+      }
+      .planche .code {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        background: var(--encre);
+        color: var(--blanc);
+        border-radius: 4px;
+        padding: 0.1rem 0.4rem;
+        font-size: 0.78rem;
+      }
+      .planche .titre { font-weight: 600; }
+      .planche .ecrans { color: var(--gris); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+      .planche .note {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--gris);
+        border-left: 3px solid var(--trait);
+        padding-left: 0.6rem;
+      }
+      .planche .note.alerte { border-left-color: var(--accent); color: var(--encre); }
+      .pastille {
+        font-size: 0.74rem;
+        border-radius: 999px;
+        padding: 0.1rem 0.5rem;
+        border: 1px solid currentColor;
+      }
+      .pastille.ok { color: var(--vert); }
+      .pastille.partiel { color: var(--ambre); }
+      .pastille.manque { color: #b3261e; }
+      .manquantes {
+        background: var(--blanc);
+        border: 1px dashed #b3261e;
+        border-radius: 10px;
+        padding: 0.9rem 1.1rem;
+        margin-top: 1rem;
+      }
+      .manquantes h3 { margin: 0 0 0.4rem; font-size: 0.95rem; color: #b3261e; }
+      .manquantes ul { margin: 0.3rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; }
+      table.releve { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 0.8rem; }
+      table.releve th, table.releve td {
+        text-align: left;
+        padding: 0.4rem 0.5rem;
+        border-bottom: 1px solid var(--trait);
+        vertical-align: top;
+      }
+      table.releve th { color: var(--gris); font-weight: 600; }
+      .encart {
+        background: #fff7ef;
+        border: 1px solid #e8c8a8;
+        border-radius: 10px;
+        padding: 1rem 1.2rem;
+        margin: 1.2rem 0;
+        font-size: 0.9rem;
+      }
+      .encart h3 { margin: 0 0 0.5rem; font-size: 0.98rem; }
+      @media print {
+        body { background: #fff; }
+        header.entete { background: #fff; color: #000; }
+        .planche { break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="entete">
+      <h1>APIX · Planche de revue des wireframes</h1>
+      <p>
+        25 planches existantes, à valider ou à corriger avant toute implémentation d'interface.
+        Chaque planche porte le code de l'écran dessiné et, en dessous, ce que l'API fournit déjà.
+      </p>
+      <div class="legende">
+        <span class="ok">Écran dessiné et couvert par l'API</span>
+        <span class="partiel">Dessin partiel : il manque un état ou une action</span>
+        <span class="manque">Écran non dessiné</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="encart">
+        <h3>Ce que cette planche ne fait pas</h3>
+        Elle ne remplace pas la validation de PPC : elle sert à trancher, écran par écran, ce qui se
+        construit et ce qui se corrige. Aucune interface ne sera codée avant votre accord sur les
+        points listés en fin de page.
+      </div>
+
+      <h2>IF-06 · Back-office PPC — 3 écrans dessinés sur 10</h2>
+      <p class="intro">
+        C'est la première interface utile au pilote : elle permet à PPC de tenir une exception sans
+        toucher à la base. Trois écrans sont dessinés ; sept manquent.
+      </p>
+
+      <div class="grille">
+        <div class="planche">
+          <img src="p07-backoffice-pilotage.png" alt="BKO-01 — tableau de bord de pilotage" loading="lazy" />
+          <div class="pied">
+            <span class="code">p07</span>
+            <span class="titre">BKO-01 · Tableau de bord de pilotage</span>
+            <span class="pastille partiel">Dessin partiel</span>
+            <span class="ecrans">écrans : bko01</span>
+            <p class="note">
+              L'API fournit déjà : compteurs par statut (cotations, bons, paiements, litiges,
+              transporteurs), montants cotés et encaissés. <strong>Manquent au dessin</strong> :
+              la comparaison à la période précédente, le graphique par jour et la répartition par
+              canal d'encaissement — ces deux derniers ne sont pas encore calculés côté API.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p08-backoffice-sans-cotation.png" alt="BKO-05 — paiements reçus sans cotation" loading="lazy" />
+          <div class="pied">
+            <span class="code">p08</span>
+            <span class="titre">BKO-05 · Paiements reçus sans cotation</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : bko05</span>
+            <p class="note alerte">
+              Défaut à corriger : le titre du panneau « Rattacher le dossier » chevauche l'en-tête du
+              tableau (« Reçu le », « Statut »). Le panneau doit être décalé sous les colonnes ou le
+              tableau réduit d'une colonne.
+            </p>
+          </div>
+        </div>
+
+        <div class="planche">
+          <img src="p09-backoffice-litige.png" alt="BKO-07 — instruction d'un litige" loading="lazy" />
+          <div class="pied">
+            <span class="code">p09</span>
+            <span class="titre">BKO-07 · Instruction d'un litige</span>
+            <span class="pastille partiel">Dessin partiel</span>
+            <span class="ecrans">écrans : bko07</span>
+            <p class="note alerte">
+              Deux corrections : (1) il manque la quatrième décision prévue par l'API —
+              « complément d'information » — à côté de faveur client, faveur transporteur et partage ;
+              (2) l'exemple affiche 37,20 $ gelés et 602,80 $ libérés, ce qui contredit la règle
+              « retenu + libéré ≤ montant gelé ». Choisir un exemple cohérent.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="manquantes">
+        <h3>À dessiner avant implémentation (7 écrans)</h3>
+        <ul>
+          <li><strong>BKO-02</strong> — Catalogue et prix : publication versionnée, retrait sans effet sur les commandes payées.</li>
+          <li><strong>BKO-03</strong> — Zones, axes et barème : simulation d'impact obligatoire avant publication.</li>
+          <li><strong>BKO-04</strong> — Transporteurs : pièces, échéances, homologation et révocation motivées.</li>
+          <li><strong>BKO-06</strong> — Provisions et règlements du transport : aucun règlement sans fait générateur.</li>
+          <li><strong>BKO-08</strong> — Comptes clients : profils, paliers, plafonds, cas sensibles.</li>
+          <li><strong>BKO-09</strong> — Journal d'audit : recherche par action, dossier ou agent.</li>
+          <li><strong>BKO-10</strong> — Utilisateurs PPC : accès internes, annuaire d'entreprise.</li>
+        </ul>
+      </div>
+
+      <h2>IF-05 · Console de chargement — 1 écran dessiné sur 5</h2>
+      <p class="intro">
+        Sans cet écran, un bon émis par SMS ou USSD ne peut pas être chargé : c'est le point de
+        passage obligé de la chaîne de preuve.
+      </p>
+      <div class="grille">
+        <div class="planche">
+          <img src="p05-chargement-controle.png" alt="CHG-02 — contrôle du bon" loading="lazy" />
+          <div class="pied">
+            <span class="code">p05</span>
+            <span class="titre">CHG-02 · Contrôle du bon</span>
+            <span class="pastille partiel">Cas d'exception seulement</span>
+            <span class="ecrans">écrans : chg02</span>
+            <p class="note">
+              Le dessin ne montre que le <strong>refus</strong> (bon déjà chargé). Il manque le cas
+              nominal : bon accepté, saisie des sacs et du poids, numéro de scellé, photo et ticket
+              de pesée — c'est-à-dire le formulaire qui existe déjà côté API.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h2>IF-01 / IF-02 · Client final — 8 écrans dessinés sur 16</h2>
+      <p class="intro">
+        Parcours nominal dessiné : catalogue, demande, cotation, paiement, bon, réception, suivi.
+        Le web client (IF-02) reprend 16 écrans et en ajoute 3 : à dessiner.
+      </p>
+      <div class="grille">
+        <div class="planche">
+          <img src="p01-client-catalogue-cotation.png" alt="CLI-04 et CLI-07" loading="lazy" />
+          <div class="pied">
+            <span class="code">p01</span>
+            <span class="titre">Catalogue, demande de cotation</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : cli04, cli07</span>
+            <p class="note">
+              Couvert par l'API : prix par profil et zone, plafond par transaction, cotation avec
+              détail ciment / transport / annexes. Le message sur le plafond est déjà calculé par
+              les plafonds de canal.
+            </p>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p02-client-cotation-paiement.png" alt="CLI-08 et CLI-09" loading="lazy" />
+          <div class="pied">
+            <span class="code">p02</span>
+            <span class="titre">Cotation et choix du paiement</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : cli08, cli09</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p03-client-bon-reception.png" alt="CLI-11 et CLI-13" loading="lazy" />
+          <div class="pied">
+            <span class="code">p03</span>
+            <span class="titre">Bon de commande et réception</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : cli11, cli13</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p20-geolocalisation-suivi-preuve.png" alt="CLI-12 et CLI-14" loading="lazy" />
+          <div class="pied">
+            <span class="code">p20</span>
+            <span class="titre">Suivi de la commande et dossier de preuve</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : cli12, cli14</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>IF-03 / IF-04 · Chauffeur et transporteur — 5 écrans dessinés sur 13</h2>
+      <div class="grille">
+        <div class="planche">
+          <img src="p04-chauffeur.png" alt="CHF-02, CHF-04, CHF-06" loading="lazy" />
+          <div class="pied">
+            <span class="code">p04</span>
+            <span class="titre">Application chauffeur — courses, chargement, livraison</span>
+            <span class="pastille partiel">Dessin partiel</span>
+            <span class="ecrans">écrans : chf02, chf04, chf06</span>
+            <p class="note">Manquent : démarrage de course, positions, historique des courses.</p>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p21-geolocalisation-chauffeur.png" alt="CHF-03 et CHF-05" loading="lazy" />
+          <div class="pied">
+            <span class="code">p21</span>
+            <span class="titre">Détail de la course et positions</span>
+            <span class="pastille ok">Dessin exploitable</span>
+            <span class="ecrans">écrans : chf03, chf05</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p06-transporteur-course.png" alt="TRP-03" loading="lazy" />
+          <div class="pied">
+            <span class="code">p06</span>
+            <span class="titre">Portail transporteur — course proposée</span>
+            <span class="pastille partiel">1 écran sur 5</span>
+            <span class="ecrans">écrans : trp03</span>
+            <p class="note">Manquent : dossier transporteur, pièces, véhicules, chauffeurs.</p>
+          </div>
+        </div>
+      </div>
+
+      <h2>IF-07 / IF-08 · Dépôt et exploitation — 1 écran dessiné sur 6</h2>
+      <div class="grille">
+        <div class="planche">
+          <img src="p10-depot-reception.png" alt="DEP-01" loading="lazy" />
+          <div class="pied">
+            <span class="code">p10</span>
+            <span class="titre">Console dépôt — réception d'un bon</span>
+            <span class="pastille partiel">1 écran sur 3</span>
+            <span class="ecrans">écrans : dep01</span>
+          </div>
+        </div>
+      </div>
+      <div class="manquantes">
+        <h3>À dessiner</h3>
+        <ul>
+          <li><strong>DEP-02 / DEP-03</strong> — file du dépôt, historique des remises.</li>
+          <li><strong>EXP-01 / EXP-02 / EXP-03</strong> — supervision, configuration, support (console d'exploitation APIX).</li>
+          <li><strong>IF-02 propres</strong> — 3 écrans du web client (mise en page large, export tableur).</li>
+        </ul>
+      </div>
+
+      <h2>IF-09 · Console des canaux — 5 écrans dessinés sur 5</h2>
+      <p class="intro">
+        Cette interface est complète au dessin. Seul CNL-01 est partiellement servi aujourd'hui
+        (volumes, échecs, rejeu) ; les quatre autres restent à construire.
+      </p>
+      <div class="grille">
+        <div class="planche">
+          <img src="p11-canaux-tableau.png" alt="CNL-01" loading="lazy" />
+          <div class="pied">
+            <span class="code">p11</span>
+            <span class="titre">Tableau des canaux</span>
+            <span class="pastille partiel">Servi partiellement</span>
+            <span class="ecrans">écrans : cnl01</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p18-canaux-modeles.png" alt="CNL-02" loading="lazy" />
+          <div class="pied">
+            <span class="code">p18</span>
+            <span class="titre">Modèles de messages</span>
+            <span class="pastille manque">À construire</span>
+            <span class="ecrans">écrans : cnl02</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p12-canaux-routage.png" alt="CNL-03" loading="lazy" />
+          <div class="pied">
+            <span class="code">p12</span>
+            <span class="titre">Règles de routage des messages</span>
+            <span class="pastille manque">À construire</span>
+            <span class="ecrans">écrans : cnl03</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p13-canaux-conversations.png" alt="CNL-04" loading="lazy" />
+          <div class="pied">
+            <span class="code">p13</span>
+            <span class="titre">Reprise humaine d'une conversation</span>
+            <span class="pastille manque">À construire</span>
+            <span class="ecrans">écrans : cnl04</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p19-canaux-bac-a-sable.png" alt="CNL-05" loading="lazy" />
+          <div class="pied">
+            <span class="code">p19</span>
+            <span class="titre">Bac à sable — test de parité</span>
+            <span class="pastille manque">À construire</span>
+            <span class="ecrans">écrans : cnl05</span>
+            <p class="note">
+              Le test de parité existe déjà côté API (même dossier, même statut sur les cinq canaux) :
+              le bac à sable peut s'appuyer dessus.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h2>IF-10 / IF-11 · Canaux conversationnels et e-mail</h2>
+      <p class="intro">
+        Le moteur et les cinq rendus sont livrés et testés ; aucune passerelle n'est branchée. Ces
+        planches valident la forme des messages, pas un écran à coder.
+      </p>
+      <div class="grille">
+        <div class="planche">
+          <img src="p14-whatsapp-identification-cotation.png" alt="WAB-01 et WAB-02" loading="lazy" />
+          <div class="pied">
+            <span class="code">p14</span>
+            <span class="titre">WhatsApp — identification et commande guidée</span>
+            <span class="pastille ok">Rendu livré côté API</span>
+            <span class="ecrans">écrans : wab01, wab02</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p15-whatsapp-paiement-bon.png" alt="WAB-03 et WAB-04" loading="lazy" />
+          <div class="pied">
+            <span class="code">p15</span>
+            <span class="titre">WhatsApp — paiement et bon de commande</span>
+            <span class="pastille ok">Rendu livré côté API</span>
+            <span class="ecrans">écrans : wab03, wab04</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p22-parite-ussd.png" alt="USSD-01 et USSD-02" loading="lazy" />
+          <div class="pied">
+            <span class="code">p22</span>
+            <span class="titre">USSD — de la cotation au paiement</span>
+            <span class="pastille ok">Rendu livré côté API</span>
+            <span class="ecrans">écrans : ussd01, ussd02</span>
+            <p class="note">Quatre écrans au maximum, 182 caractères : le rendu est déjà borné ainsi.</p>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p23-parite-sms.png" alt="SMS-01 et SMS-02" loading="lazy" />
+          <div class="pied">
+            <span class="code">p23</span>
+            <span class="titre">SMS — commande, paiement et bon par code</span>
+            <span class="pastille ok">Rendu livré côté API</span>
+            <span class="ecrans">écrans : sms01, sms02</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p24-parite-telegram.png" alt="TGM-01 et TGM-02" loading="lazy" />
+          <div class="pied">
+            <span class="code">p24</span>
+            <span class="titre">Telegram — cotation et bon</span>
+            <span class="pastille ok">Rendu livré côté API</span>
+            <span class="ecrans">écrans : tgm01, tgm02</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p25-parite-email.png" alt="MEL-01" loading="lazy" />
+          <div class="pied">
+            <span class="code">p25</span>
+            <span class="titre">E-mail — cotation et lien signé</span>
+            <span class="pastille partiel">Rendu texte, sans SMTP</span>
+            <span class="ecrans">écrans : mel01</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>Flux de référence</h2>
+      <div class="grille">
+        <div class="planche">
+          <img src="p16-flux-conversation.png" alt="Flux conversationnel WhatsApp" loading="lazy" />
+          <div class="pied">
+            <span class="code">p16</span>
+            <span class="titre">Flux 1 · Parcours conversationnel WhatsApp</span>
+            <span class="ecrans">diagramme</span>
+          </div>
+        </div>
+        <div class="planche">
+          <img src="p17-flux-automatisation.png" alt="Flux d'automatisation des messages" loading="lazy" />
+          <div class="pied">
+            <span class="code">p17</span>
+            <span class="titre">Flux 2 · Automatisation des messages sortants</span>
+            <span class="ecrans">diagramme</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>Relevé de couverture</h2>
+      <table class="releve">
+        <thead>
+          <tr>
+            <th>Interface</th>
+            <th>Écrans prévus</th>
+            <th>Dessinés</th>
+            <th>Reste à dessiner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>IF-01 / IF-02 — Client (app et web)</td><td>16 + 3</td><td>8</td><td>8 + 3</td></tr>
+          <tr><td>IF-03 — Application chauffeur</td><td>8</td><td>5</td><td>3</td></tr>
+          <tr><td>IF-04 — Portail transporteur</td><td>5</td><td>1</td><td>4</td></tr>
+          <tr><td>IF-05 — Console de chargement</td><td>5</td><td>1</td><td>4</td></tr>
+          <tr><td>IF-06 — Back-office PPC</td><td>10</td><td>3</td><td>7</td></tr>
+          <tr><td>IF-07 — Console dépôt</td><td>3</td><td>1</td><td>2</td></tr>
+          <tr><td>IF-08 — Console d'exploitation APIX</td><td>3</td><td>0</td><td>3</td></tr>
+          <tr><td>IF-09 — Console des canaux</td><td>5</td><td>5</td><td>0</td></tr>
+          <tr><td>IF-10 — Canaux conversationnels</td><td>10</td><td>9</td><td>1</td></tr>
+          <tr><td>IF-11 — E-mail</td><td>1</td><td>1</td><td>0</td></tr>
+        </tbody>
+      </table>
+
+      <div class="encart">
+        <h3>Ce qu'il faut valider avant de coder</h3>
+        <ol>
+          <li>Le back-office garde-t-il la navigation latérale à dix entrées, ou passe-t-il à une navigation réduite aux écrans réellement livrés ?</li>
+          <li>BKO-07 doit-il afficher les <strong>photos de preuve</strong> (et pas seulement leurs empreintes) avant toute décision ?</li>
+          <li>La quatrième décision « complément d'information » est-elle acceptée à l'écran, comme le fait déjà l'API ?</li>
+          <li>Faut-il dessiner les sept écrans manquants du back-office avant d'implémenter, ou implémenter d'abord les trois dessinés ?</li>
+          <li>IF-05 : dessine-t-on d'abord le cas nominal (bon accepté, photo, ticket, scellé) ?</li>
+        </ol>
+      </div>
+    </main>
+  </body>
+</html>
